@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 930 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Class Diagram UML Papiama Instagram Analytics" width="930" height="430"><style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }</style><rect x="0" y="0" width="930" height="430" fill="#ffffff"/>
+                        <!-- Class: User -->
+                        <g transform="translate(15,15)">
+                            <rect width="190" height="118" rx="6" fill="#fff" stroke="#29335c" stroke-width="1.6"/>
+                            <rect width="190" height="24" rx="6" fill="#29335c"/>
+                            <text x="95" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">User</text>
+                            <text x="8" y="40" font-size="9.5" fill="#1c1917">+ id, name, email : string</text>
+                            <text x="8" y="53" font-size="9.5" fill="#1c1917">+ role : enum(admin|analis)</text>
+                            <text x="8" y="66" font-size="9.5" fill="#1c1917">+ is_active : bool</text>
+                            <text x="8" y="79" font-size="9.5" fill="#1c1917">- password : hashed</text>
+                            <line x1="0" y1="88" x2="190" y2="88" stroke="#d6ccc0"/>
+                            <text x="8" y="103" font-size="9.5" fill="#ae3112">+ reviewedRecommendations()</text>
+                        </g>
+
+                        <!-- Class: InstagramAccount -->
+                        <g transform="translate(230,15)">
+                            <rect width="215" height="132" rx="6" fill="#fff" stroke="#29335c" stroke-width="1.6"/>
+                            <rect width="215" height="24" rx="6" fill="#29335c"/>
+                            <text x="107" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">InstagramAccount</text>
+                            <text x="8" y="40" font-size="9.5" fill="#1c1917">+ ig_user_id, username, name</text>
+                            <text x="8" y="53" font-size="9.5" fill="#1c1917">- access_token : encrypted</text>
+                            <text x="8" y="66" font-size="9.5" fill="#1c1917">+ token_expires_at, is_active</text>
+                            <line x1="0" y1="76" x2="215" y2="76" stroke="#d6ccc0"/>
+                            <text x="8" y="90" font-size="9.5" fill="#ae3112">+ posts() : HasMany</text>
+                            <text x="8" y="103" font-size="9.5" fill="#ae3112">+ accountMetrics() : HasMany</text>
+                            <text x="8" y="116" font-size="9.5" fill="#ae3112">+ syncLogs() / recommendations()</text>
+                        </g>
+
+                        <!-- Class: AccountMetric & SyncLog -->
+                        <g transform="translate(472,15)">
+                            <rect width="205" height="118" rx="6" fill="#fff" stroke="#669bbc" stroke-width="1.6"/>
+                            <rect width="205" height="24" rx="6" fill="#669bbc"/>
+                            <text x="102" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">AccountMetric / SyncLog</text>
+                            <text x="8" y="40" font-size="9.5" fill="#1c1917">+ date, followers_count, reach</text>
+                            <text x="8" y="53" font-size="9.5" fill="#1c1917">+ views, profile_views, clicks</text>
+                            <text x="8" y="66" font-size="9.5" fill="#1c1917">+ status, posts_synced, message</text>
+                            <line x1="0" y1="76" x2="205" y2="76" stroke="#d6ccc0"/>
+                            <text x="8" y="92" font-size="9.5" fill="#29335c">+ instagramAccount() : BelongsTo</text>
+                        </g>
+
+                        <!-- Class: DummyAnalyticsService -->
+                        <g transform="translate(702,15)">
+                            <rect width="215" height="218" rx="6" fill="#fef4f1" stroke="#e4572e" stroke-width="1.8"/>
+                            <rect width="215" height="24" rx="6" fill="#e4572e"/>
+                            <text x="107" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">DummyAnalyticsService</text>
+                            <text x="8" y="40" font-size="9.3" fill="#1c1917">+ FORMATS : const array</text>
+                            <text x="8" y="53" font-size="9.3" fill="#1c1917">+ BRAND_HASHTAGS : const</text>
+                            <line x1="0" y1="62" x2="215" y2="62" stroke="#e6dfd6"/>
+                            <text x="8" y="77" font-size="9.3" fill="#29335c">+ getDashboardSummary(days)</text>
+                            <text x="8" y="90" font-size="9.3" fill="#29335c">+ getDailyTrend(days)</text>
+                            <text x="8" y="103" font-size="9.3" fill="#29335c">+ getEnrichedPosts(days)</text>
+                            <text x="8" y="116" font-size="9.3" fill="#29335c">+ getDailyPostMetrics()</text>
+                            <text x="8" y="129" font-size="9.3" fill="#29335c">+ getGroupAnalysis(dim, days)</text>
+                            <text x="8" y="142" font-size="9.3" fill="#29335c">+ getPostingHeatmap(days, fmt)</text>
+                            <text x="8" y="155" font-size="9.3" fill="#29335c">+ classifyCaption(caption)</text>
+                            <text x="8" y="168" font-size="9.3" fill="#29335c">+ setPostCategory(id, catId)</text>
+                            <text x="8" y="181" font-size="9.3" fill="#29335c">+ getRecommendations()</text>
+                            <text x="8" y="194" font-size="9.3" fill="#29335c">+ updateRecommendationStatus()</text>
+                            <text x="8" y="207" font-size="9.3" fill="#57534e">- minMax(val, min, max)</text>
+                        </g>
+
+                        <!-- Class: Category -->
+                        <g transform="translate(15,180)">
+                            <rect width="190" height="114" rx="6" fill="#fff" stroke="#f3a712" stroke-width="1.6"/>
+                            <rect width="190" height="24" rx="6" fill="#f3a712"/>
+                            <text x="95" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1917">Category</text>
+                            <text x="8" y="40" font-size="9.5" fill="#1c1917">+ name, slug, color : string</text>
+                            <text x="8" y="53" font-size="9.5" fill="#1c1917">+ keywords : array (json)</text>
+                            <line x1="0" y1="64" x2="190" y2="64" stroke="#d6ccc0"/>
+                            <text x="8" y="80" font-size="9.5" fill="#ae3112">+ posts() : HasMany</text>
+                            <text x="8" y="95" font-size="9.5" fill="#ae3112">+ recommendations() : HasMany</text>
+                        </g>
+
+                        <!-- Class: Post -->
+                        <g transform="translate(230,180)">
+                            <rect width="215" height="162" rx="6" fill="#fff" stroke="#e4572e" stroke-width="1.8"/>
+                            <rect width="215" height="24" rx="6" fill="#e4572e"/>
+                            <text x="107" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Post</text>
+                            <text x="8" y="40" font-size="9.5" fill="#1c1917">+ ig_media_id, format, caption</text>
+                            <text x="8" y="53" font-size="9.5" fill="#1c1917">+ posted_at, category_locked</text>
+                            <text x="8" y="66" font-size="9.5" fill="#1c1917">+ views, reach, engagement_rate</text>
+                            <line x1="0" y1="76" x2="215" y2="76" stroke="#d6ccc0"/>
+                            <text x="8" y="91" font-size="9.5" fill="#29335c">+ instagramAccount() / category()</text>
+                            <text x="8" y="105" font-size="9.5" fill="#29335c">+ hashtags() : BelongsToMany</text>
+                            <text x="8" y="119" font-size="9.5" fill="#29335c">+ metrics() : HasMany</text>
+                            <text x="8" y="133" font-size="9.5" fill="#29335c">+ latestMetric() : HasOne</text>
+                            <text x="8" y="147" font-size="9.5" fill="#29335c">+ recommendations() : BelongsToMany</text>
+                        </g>
+
+                        <!-- Class: Recommendation -->
+                        <g transform="translate(472,180)">
+                            <rect width="205" height="162" rx="6" fill="#fff" stroke="#e4572e" stroke-width="1.8"/>
+                            <rect width="205" height="24" rx="6" fill="#e4572e"/>
+                            <text x="102" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Recommendation</text>
+                            <text x="8" y="40" font-size="9.5" fill="#1c1917">+ format, title, reason, score</text>
+                            <text x="8" y="53" font-size="9.5" fill="#1c1917">+ suggested_day, suggested_hour</text>
+                            <text x="8" y="66" font-size="9.5" fill="#1c1917">+ status, reviewed_by, reviewed_at</text>
+                            <line x1="0" y1="76" x2="205" y2="76" stroke="#d6ccc0"/>
+                            <text x="8" y="91" font-size="9.5" fill="#29335c">+ instagramAccount() / category()</text>
+                            <text x="8" y="105" font-size="9.5" fill="#29335c">+ reviewer() : BelongsTo(User)</text>
+                            <text x="8" y="119" font-size="9.5" fill="#29335c">+ posts() : BelongsToMany</text>
+                            <text x="8" y="133" font-size="9.5" fill="#29335c">+ hashtags() : BelongsToMany</text>
+                        </g>
+
+                        <!-- Class: PostMetric -->
+                        <g transform="translate(15,322)">
+                            <rect width="190" height="92" rx="6" fill="#fff" stroke="#669bbc" stroke-width="1.6"/>
+                            <rect width="190" height="24" rx="6" fill="#669bbc"/>
+                            <text x="95" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">PostMetric</text>
+                            <text x="8" y="40" font-size="9.5" fill="#1c1917">+ date, views, reach, likes</text>
+                            <text x="8" y="53" font-size="9.5" fill="#1c1917">+ comments, shares, saves, watch</text>
+                            <line x1="0" y1="62" x2="190" y2="62" stroke="#d6ccc0"/>
+                            <text x="8" y="78" font-size="9.5" fill="#29335c">+ post() : BelongsTo</text>
+                        </g>
+
+                        <!-- Class: Hashtag -->
+                        <g transform="translate(280,362)">
+                            <rect width="185" height="58" rx="6" fill="#fff" stroke="#f3a712" stroke-width="1.6"/>
+                            <rect width="185" height="22" rx="6" fill="#f3a712"/>
+                            <text x="92" y="15" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1c1917">Hashtag</text>
+                            <text x="8" y="36" font-size="9.3" fill="#1c1917">+ name : string (unique)</text>
+                            <text x="8" y="50" font-size="9.3" fill="#29335c">+ posts() / recommendations()</text>
+                        </g>
+
+                        <!-- Class: IndonesianFormatter -->
+                        <g transform="translate(702,265)">
+                            <rect width="215" height="122" rx="6" fill="#fff" stroke="#29335c" stroke-width="1.5"/>
+                            <rect width="215" height="24" rx="6" fill="#29335c"/>
+                            <text x="107" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">IndonesianFormatter</text>
+                            <text x="8" y="42" font-size="9.3" fill="#29335c">+ compactNumber(val) : string</text>
+                            <text x="8" y="56" font-size="9.3" fill="#29335c">+ number(val) / percent(val)</text>
+                            <text x="8" y="70" font-size="9.3" fill="#29335c">+ dateShort(d) / dateTimeShort(d)</text>
+                            <text x="8" y="84" font-size="9.3" fill="#29335c">+ dayName(isoDay) : string</text>
+                            <text x="8" y="98" font-size="9.3" fill="#29335c">+ hourWindow(hour) : string</text>
+                        </g>
+
+                        <!-- Relationships -->
+                        <line x1="337" y1="147" x2="337" y2="180" stroke="#29335c" stroke-width="1.5"/>
+                        <text x="345" y="168" font-size="9" fill="#57534e">1..*</text>
+                        <line x1="445" y1="74" x2="472" y2="74" stroke="#29335c" stroke-width="1.5"/>
+                        <line x1="205" y1="235" x2="230" y2="235" stroke="#29335c" stroke-width="1.5"/>
+                        <line x1="445" y1="260" x2="472" y2="260" stroke="#29335c" stroke-width="1.5"/>
+                        <text x="458" y="253" text-anchor="middle" font-size="9" fill="#57534e">*..*</text>
+                        <line x1="205" y1="365" x2="230" y2="310" stroke="#29335c" stroke-width="1.5"/>
+                        <line x1="337" y1="342" x2="337" y2="362" stroke="#29335c" stroke-width="1.5"/>
+                        <line x1="560" y1="342" x2="465" y2="386" stroke="#29335c" stroke-width="1.5"/>
+                        <line x1="677" y1="180" x2="702" y2="155" stroke="#e4572e" stroke-width="1.4" stroke-dasharray="4 3"/>
+                    </svg>

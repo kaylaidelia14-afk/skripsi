@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DFD Level 1 Papiama Instagram Analytics" width="920" height="380"><style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }</style><rect x="0" y="0" width="920" height="380" fill="#ffffff"/>
+                        <defs>
+                            <marker id="d1Arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#29335c"/>
+                            </marker>
+                        </defs>
+
+                        <!-- 5 Processes -->
+                        <g transform="translate(30,28)">
+                            <rect width="155" height="62" rx="12" fill="#29335c"/>
+                            <text x="77" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f3a712">1.0</text>
+                            <text x="77" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Autentikasi &amp;</text>
+                            <text x="77" y="54" text-anchor="middle" font-size="10.5" fill="#dbeafe">Manajemen User</text>
+                        </g>
+
+                        <g transform="translate(215,28)">
+                            <rect width="165" height="62" rx="12" fill="#e4572e"/>
+                            <text x="82" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fef4f1">2.0</text>
+                            <text x="82" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Sinkronisasi Akun</text>
+                            <text x="82" y="54" text-anchor="middle" font-size="10.5" fill="#fde6df">&amp; Insight Instagram</text>
+                        </g>
+
+                        <g transform="translate(410,28)">
+                            <rect width="160" height="62" rx="12" fill="#f3a712"/>
+                            <text x="80" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#78350f">3.0</text>
+                            <text x="80" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1917">Klasifikasi Kategori</text>
+                            <text x="80" y="54" text-anchor="middle" font-size="10.5" fill="#1c1917">&amp; Ekstraksi Hashtag</text>
+                        </g>
+
+                        <g transform="translate(215,290)">
+                            <rect width="200" height="66" rx="12" fill="#29335c"/>
+                            <text x="100" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f3a712">4.0</text>
+                            <text x="100" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Mesin Analisis, Skor</text>
+                            <text x="100" y="56" text-anchor="middle" font-size="10.5" fill="#dbeafe">Popularitas &amp; Heatmap</text>
+                        </g>
+
+                        <g transform="translate(525,290)">
+                            <rect width="215" height="66" rx="12" fill="#e4572e"/>
+                            <text x="107" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fef4f1">5.0</text>
+                            <text x="107" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Mesin Rekomendasi</text>
+                            <text x="107" y="56" text-anchor="middle" font-size="10.5" fill="#fde6df">&amp; Tindak Lanjut Konten</text>
+                        </g>
+
+                        <!-- Data Stores (Middle Band — Open-ended DFD Store Notation) -->
+                        <!-- D1 -->
+                        <g transform="translate(22,162)">
+                            <line x1="0" y1="0" x2="128" y2="0" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="36" x2="128" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="0" x2="0" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="28" y1="0" x2="28" y2="36" stroke="#29335c" stroke-width="1.4"/>
+                            <text x="14" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3112">D1</text>
+                            <text x="78" y="22" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c1917">users</text>
+                        </g>
+
+                        <!-- D2 -->
+                        <g transform="translate(166,162)">
+                            <line x1="0" y1="0" x2="164" y2="0" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="36" x2="164" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="0" x2="0" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="28" y1="0" x2="28" y2="36" stroke="#29335c" stroke-width="1.4"/>
+                            <text x="14" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3112">D2</text>
+                            <text x="96" y="16" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1c1917">instagram_accounts</text>
+                            <text x="96" y="30" text-anchor="middle" font-size="9" fill="#57534e">&amp; sync_logs</text>
+                        </g>
+
+                        <!-- D3 -->
+                        <g transform="translate(346,162)">
+                            <line x1="0" y1="0" x2="145" y2="0" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="36" x2="145" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="0" x2="0" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="28" y1="0" x2="28" y2="36" stroke="#29335c" stroke-width="1.4"/>
+                            <text x="14" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3112">D3</text>
+                            <text x="86" y="16" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1c1917">categories</text>
+                            <text x="86" y="30" text-anchor="middle" font-size="9" fill="#57534e">&amp; hashtags</text>
+                        </g>
+
+                        <!-- D4 -->
+                        <g transform="translate(508,162)">
+                            <line x1="0" y1="0" x2="180" y2="0" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="36" x2="180" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="0" x2="0" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="28" y1="0" x2="28" y2="36" stroke="#29335c" stroke-width="1.4"/>
+                            <text x="14" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3112">D4</text>
+                            <text x="104" y="16" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1c1917">posts, post_metrics</text>
+                            <text x="104" y="30" text-anchor="middle" font-size="9" fill="#57534e">&amp; account_metrics</text>
+                        </g>
+
+                        <!-- D5 -->
+                        <g transform="translate(706,162)">
+                            <line x1="0" y1="0" x2="195" y2="0" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="36" x2="195" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="0" y1="0" x2="0" y2="36" stroke="#29335c" stroke-width="1.8"/>
+                            <line x1="28" y1="0" x2="28" y2="36" stroke="#29335c" stroke-width="1.4"/>
+                            <text x="14" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3112">D5</text>
+                            <text x="110" y="16" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1c1917">recommendations</text>
+                            <text x="110" y="30" text-anchor="middle" font-size="9" fill="#57534e">+ pivot post/hashtag</text>
+                        </g>
+
+                        <!-- Flows -->
+                        <line x1="90" y1="90" x2="90" y2="160" stroke="#29335c" stroke-width="1.5" marker-end="url(#d1Arr)" marker-start="url(#d1Arr)"/>
+                        <line x1="270" y1="90" x2="250" y2="160" stroke="#29335c" stroke-width="1.5" marker-end="url(#d1Arr)"/>
+                        <line x1="330" y1="90" x2="560" y2="160" stroke="#29335c" stroke-width="1.5" marker-end="url(#d1Arr)"/>
+                        <line x1="470" y1="90" x2="430" y2="160" stroke="#29335c" stroke-width="1.5" marker-end="url(#d1Arr)" marker-start="url(#d1Arr)"/>
+                        <line x1="510" y1="90" x2="590" y2="160" stroke="#29335c" stroke-width="1.5" marker-end="url(#d1Arr)"/>
+                        <line x1="585" y1="198" x2="360" y2="288" stroke="#29335c" stroke-width="1.5" marker-end="url(#d1Arr)"/>
+                        <line x1="418" y1="198" x2="320" y2="288" stroke="#29335c" stroke-width="1.5" marker-end="url(#d1Arr)"/>
+                        <line x1="250" y1="198" x2="285" y2="288" stroke="#29335c" stroke-width="1.4" marker-end="url(#d1Arr)"/>
+                        <line x1="415" y1="323" x2="523" y2="323" stroke="#e4572e" stroke-width="1.8" marker-end="url(#d1Arr)"/>
+                        <text x="469" y="314" text-anchor="middle" font-size="9.2" font-weight="700" fill="#ae3112">Indeks &amp; Slot</text>
+                        <line x1="650" y1="290" x2="775" y2="200" stroke="#29335c" stroke-width="1.5" marker-end="url(#d1Arr)" marker-start="url(#d1Arr)"/>
+                        <path d="M 90 198 L 90 250 L 580 250 L 580 288" fill="none" stroke="#57534e" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#d1Arr)"/>
+                        <text x="155" y="244" font-size="9" fill="#57534e">reviewed_by</text>
+                    </svg>

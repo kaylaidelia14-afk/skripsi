@@ -3,12 +3,15 @@
 Aplikasi untuk menganalisis akun **Instagram** Papiama (restoran) lewat Instagram Graph API,
 menemukan postingan yang paling diminati, dan merekomendasikan postingan berikutnya.
 
-**Mulai baca:** [Gambaran Proyek](01-perencanaan/gambaran-proyek.md) → [Roadmap](01-perencanaan/roadmap.md)
+**Mulai baca:** [Dokumentasi Lengkap Skripsi (HTML + Export PDF)](dokumentasi-skripsi.html) · [Versi PDF](dokumentasi-skripsi-papiama.pdf) · [Gambaran Proyek](01-perencanaan/gambaran-proyek.md)
 
 ## Struktur
 
-| Folder | Isi |
+| Folder / File | Isi |
 |---|---|
+| [dokumentasi-skripsi.html](dokumentasi-skripsi.html) | **Dokumentasi lengkap FE, BE, ERD, Analisis Sistem (PIECES, UML: Use Case, Activity, Sequence, Class, DFD 0 & 1, Flowchart), Algoritma & Pengujian + Export PDF A4 & Download PNG HD per diagram** |
+| [export-pdf.sh](export-pdf.sh) | Skrip CLI ekspor otomatis ke `dokumentasi-skripsi-papiama.pdf` (`composer run docs:pdf`) |
+| [gambar-skripsi/](gambar-skripsi/) | **10 file gambar PNG HD (~300 DPI) + 10 SVG siap tempel ke Word/Skripsi** (`composer run docs:images`) |
 | [01-perencanaan](01-perencanaan/) | Gambaran proyek, kebutuhan, arsitektur & tech stack, rancangan UI, roadmap |
 | [02-fitur](02-fitur/) | Spesifikasi tiap fitur (satu file per fitur) |
 | [03-teknis](03-teknis/) | Database & relasi, kontrak Instagram API, metode analisis, konvensi kode, setup |

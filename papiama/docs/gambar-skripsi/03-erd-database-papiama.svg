@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 940 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Entity Relationship Diagram Database Papiama" width="940" height="570"><style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }</style><rect x="0" y="0" width="940" height="570" fill="#ffffff"/>
+                        <defs>
+                            <marker id="erdMany" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+                                <path d="M 1 6 L 11 1 M 1 6 L 11 6 M 1 6 L 11 11" stroke="#29335c" stroke-width="1.4" fill="none"/>
+                            </marker>
+                            <marker id="erdOne" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                                <path d="M 5 1 L 5 9" stroke="#29335c" stroke-width="1.8" fill="none"/>
+                            </marker>
+                        </defs>
+
+                        <!-- ROW 1: instagram_accounts, account_metrics, sync_logs, users -->
+                        <!-- instagram_accounts -->
+                        <g transform="translate(20,20)">
+                            <rect width="205" height="145" rx="8" fill="#fff" stroke="#29335c" stroke-width="1.8"/>
+                            <rect width="205" height="28" rx="8" fill="#29335c"/>
+                            <text x="102" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">instagram_accounts</text>
+                            <text x="10" y="46" font-size="10" fill="#92400e" font-weight="700">PK id : bigint</text>
+                            <text x="10" y="61" font-size="10" fill="#5b21b6">UK ig_user_id : varchar(50)</text>
+                            <text x="10" y="76" font-size="10" fill="#1c1917">username, name : varchar</text>
+                            <text x="10" y="91" font-size="10" fill="#1c1917">profile_picture_url : varchar</text>
+                            <text x="10" y="106" font-size="10" fill="#ae3112">access_token : text (encrypted)</text>
+                            <text x="10" y="121" font-size="10" fill="#1c1917">token_expires_at, last_synced_at</text>
+                            <text x="10" y="136" font-size="10" fill="#1c1917">is_active : boolean</text>
+                        </g>
+
+                        <!-- account_metrics -->
+                        <g transform="translate(265,20)">
+                            <rect width="195" height="130" rx="8" fill="#fff" stroke="#669bbc" stroke-width="1.6"/>
+                            <rect width="195" height="28" rx="8" fill="#669bbc"/>
+                            <text x="97" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">account_metrics</text>
+                            <text x="10" y="46" font-size="10" fill="#92400e" font-weight="700">PK id : bigint</text>
+                            <text x="10" y="61" font-size="10" fill="#1e40af">FK instagram_account_id</text>
+                            <text x="10" y="76" font-size="10" fill="#5b21b6">UK (account_id, date)</text>
+                            <text x="10" y="91" font-size="10" fill="#1c1917">followers_count, new_followers</text>
+                            <text x="10" y="106" font-size="10" fill="#1c1917">reach, views, profile_views</text>
+                            <text x="10" y="121" font-size="10" fill="#1c1917">website_clicks : int</text>
+                        </g>
+
+                        <!-- sync_logs -->
+                        <g transform="translate(495,20)">
+                            <rect width="190" height="130" rx="8" fill="#fff" stroke="#669bbc" stroke-width="1.6"/>
+                            <rect width="190" height="28" rx="8" fill="#669bbc"/>
+                            <text x="95" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">sync_logs</text>
+                            <text x="10" y="46" font-size="10" fill="#92400e" font-weight="700">PK id : bigint</text>
+                            <text x="10" y="61" font-size="10" fill="#1e40af">FK instagram_account_id</text>
+                            <text x="10" y="76" font-size="10" fill="#1c1917">status : enum(3)</text>
+                            <text x="10" y="91" font-size="10" fill="#1c1917">posts_synced, metrics_synced</text>
+                            <text x="10" y="106" font-size="10" fill="#1c1917">message : text (nullable)</text>
+                            <text x="10" y="121" font-size="10" fill="#1c1917">started_at, finished_at</text>
+                        </g>
+
+                        <!-- users -->
+                        <g transform="translate(725,20)">
+                            <rect width="195" height="130" rx="8" fill="#fff" stroke="#29335c" stroke-width="1.8"/>
+                            <rect width="195" height="28" rx="8" fill="#29335c"/>
+                            <text x="97" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">users</text>
+                            <text x="10" y="46" font-size="10" fill="#92400e" font-weight="700">PK id : bigint</text>
+                            <text x="10" y="61" font-size="10" fill="#1c1917">name : varchar(255)</text>
+                            <text x="10" y="76" font-size="10" fill="#5b21b6">UK email : varchar(255)</text>
+                            <text x="10" y="91" font-size="10" fill="#ae3112">role : enum(admin, analis)</text>
+                            <text x="10" y="106" font-size="10" fill="#1c1917">is_active, last_login_at</text>
+                            <text x="10" y="121" font-size="10" fill="#1c1917">password : hashed</text>
+                        </g>
+
+                        <!-- ROW 2: categories, posts, recommendations -->
+                        <!-- categories -->
+                        <g transform="translate(20,225)">
+                            <rect width="185" height="112" rx="8" fill="#fff" stroke="#f3a712" stroke-width="1.8"/>
+                            <rect width="185" height="28" rx="8" fill="#f3a712"/>
+                            <text x="92" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1917">categories</text>
+                            <text x="10" y="46" font-size="10" fill="#92400e" font-weight="700">PK id : bigint</text>
+                            <text x="10" y="61" font-size="10" fill="#1c1917">name : varchar(100)</text>
+                            <text x="10" y="76" font-size="10" fill="#5b21b6">UK slug : varchar(100)</text>
+                            <text x="10" y="91" font-size="10" fill="#1c1917">color : varchar(20)</text>
+                            <text x="10" y="104" font-size="10" fill="#1c1917">keywords : json</text>
+                        </g>
+
+                        <!-- posts -->
+                        <g transform="translate(260,205)">
+                            <rect width="230" height="175" rx="8" fill="#fff" stroke="#e4572e" stroke-width="2"/>
+                            <rect width="230" height="28" rx="8" fill="#e4572e"/>
+                            <text x="115" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">posts</text>
+                            <text x="10" y="46" font-size="10" fill="#92400e" font-weight="700">PK id : bigint</text>
+                            <text x="10" y="61" font-size="10" fill="#1e40af">FK instagram_account_id (cascade)</text>
+                            <text x="10" y="76" font-size="10" fill="#1e40af">FK category_id (nullable, set null)</text>
+                            <text x="10" y="91" font-size="10" fill="#5b21b6">UK ig_media_id : varchar(50)</text>
+                            <text x="10" y="106" font-size="10" fill="#1c1917">media_type, media_product_type</text>
+                            <text x="10" y="121" font-size="10" fill="#1c1917">format : enum(foto|carousel|reels)</text>
+                            <text x="10" y="136" font-size="10" fill="#1c1917">caption, caption_length, posted_at</text>
+                            <text x="10" y="151" font-size="10" fill="#1c1917">permalink, thumbnail_url, locked</text>
+                            <text x="10" y="166" font-size="10" fill="#ae3112">views, reach, engagement_rate (cache)</text>
+                        </g>
+
+                        <!-- recommendations -->
+                        <g transform="translate(680,205)">
+                            <rect width="240" height="168" rx="8" fill="#fff" stroke="#e4572e" stroke-width="2"/>
+                            <rect width="240" height="28" rx="8" fill="#e4572e"/>
+                            <text x="120" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">recommendations</text>
+                            <text x="10" y="46" font-size="10" fill="#92400e" font-weight="700">PK id : bigint</text>
+                            <text x="10" y="61" font-size="10" fill="#1e40af">FK instagram_account_id, category_id</text>
+                            <text x="10" y="76" font-size="10" fill="#1e40af">FK reviewed_by → users.id (null)</text>
+                            <text x="10" y="91" font-size="10" fill="#1c1917">format : enum · title, reason</text>
+                            <text x="10" y="106" font-size="10" fill="#1c1917">score : decimal(5,2)</text>
+                            <text x="10" y="121" font-size="10" fill="#1c1917">suggested_day (1–7), suggested_hour</text>
+                            <text x="10" y="136" font-size="10" fill="#1c1917">status : enum(baru|diterima|ditolak|dibuat)</text>
+                            <text x="10" y="151" font-size="10" fill="#1c1917">reviewed_at, period_start, period_end</text>
+                        </g>
+
+                        <!-- post_recommendation pivot -->
+                        <g transform="translate(510,265)">
+                            <rect width="150" height="62" rx="7" fill="#fef4f1" stroke="#ae3112" stroke-width="1.4" stroke-dasharray="4 2"/>
+                            <text x="75" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3112">post_recommendation</text>
+                            <text x="10" y="38" font-size="9.5" fill="#1e40af">PK,FK post_id</text>
+                            <text x="10" y="52" font-size="9.5" fill="#1e40af">PK,FK recommendation_id</text>
+                        </g>
+
+                        <!-- ROW 3: post_metrics, hashtag_post, hashtags, hashtag_recommendation -->
+                        <!-- post_metrics -->
+                        <g transform="translate(20,415)">
+                            <rect width="215" height="135" rx="8" fill="#fff" stroke="#669bbc" stroke-width="1.6"/>
+                            <rect width="215" height="28" rx="8" fill="#669bbc"/>
+                            <text x="107" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">post_metrics (kumulatif)</text>
+                            <text x="10" y="46" font-size="10" fill="#92400e" font-weight="700">PK id : bigint</text>
+                            <text x="10" y="61" font-size="10" fill="#1e40af">FK post_id (cascade)</text>
+                            <text x="10" y="76" font-size="10" fill="#5b21b6">UK (post_id, date)</text>
+                            <text x="10" y="91" font-size="10" fill="#1c1917">views, reach : int</text>
+                            <text x="10" y="106" font-size="10" fill="#1c1917">likes, comments, shares, saves</text>
+                            <text x="10" y="121" font-size="10" fill="#1c1917">avg_watch_ms : int (reels, null)</text>
+                        </g>
+
+                        <!-- hashtag_post pivot -->
+                        <g transform="translate(295,445)">
+                            <rect width="128" height="62" rx="7" fill="#fef4f1" stroke="#ae3112" stroke-width="1.4" stroke-dasharray="4 2"/>
+                            <text x="64" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ae3112">hashtag_post</text>
+                            <text x="10" y="38" font-size="9.5" fill="#1e40af">PK,FK hashtag_id</text>
+                            <text x="10" y="52" font-size="9.5" fill="#1e40af">PK,FK post_id</text>
+                        </g>
+
+                        <!-- hashtags -->
+                        <g transform="translate(475,432)">
+                            <rect width="165" height="82" rx="8" fill="#fff" stroke="#f3a712" stroke-width="1.8"/>
+                            <rect width="165" height="28" rx="8" fill="#f3a712"/>
+                            <text x="82" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1917">hashtags</text>
+                            <text x="10" y="46" font-size="10" fill="#92400e" font-weight="700">PK id : bigint</text>
+                            <text x="10" y="61" font-size="10" fill="#5b21b6">UK name : varchar(100)</text>
+                            <text x="10" y="75" font-size="9.5" fill="#57534e">(tanpa #, huruf kecil)</text>
+                        </g>
+
+                        <!-- hashtag_recommendation pivot -->
+                        <g transform="translate(700,445)">
+                            <rect width="165" height="62" rx="7" fill="#fef4f1" stroke="#ae3112" stroke-width="1.4" stroke-dasharray="4 2"/>
+                            <text x="82" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3112">hashtag_recommendation</text>
+                            <text x="10" y="38" font-size="9.5" fill="#1e40af">PK,FK hashtag_id</text>
+                            <text x="10" y="52" font-size="9.5" fill="#1e40af">PK,FK recommendation_id</text>
+                        </g>
+
+                        <!-- RELATIONSHIP LINES -->
+                        <!-- instagram_accounts -> account_metrics (1:N) -->
+                        <line x1="225" y1="80" x2="263" y2="80" stroke="#29335c" stroke-width="1.6" marker-start="url(#erdOne)" marker-end="url(#erdMany)"/>
+                        <!-- instagram_accounts -> sync_logs (1:N) -->
+                        <path d="M 190 165 L 190 180 L 590 180 L 590 152" fill="none" stroke="#29335c" stroke-width="1.4" marker-end="url(#erdMany)"/>
+                        <!-- instagram_accounts -> posts (1:N) -->
+                        <path d="M 120 165 L 120 190 L 320 190 L 320 203" fill="none" stroke="#29335c" stroke-width="1.6" marker-end="url(#erdMany)"/>
+                        <!-- instagram_accounts -> recommendations (1:N) -->
+                        <path d="M 155 165 L 155 186 L 740 186 L 740 203" fill="none" stroke="#29335c" stroke-width="1.4" marker-end="url(#erdMany)"/>
+                        <!-- users -> recommendations (1:N reviewed_by) -->
+                        <line x1="820" y1="150" x2="820" y2="203" stroke="#29335c" stroke-width="1.6" marker-start="url(#erdOne)" marker-end="url(#erdMany)"/>
+                        <!-- categories -> posts (1:N) -->
+                        <line x1="205" y1="280" x2="258" y2="280" stroke="#29335c" stroke-width="1.6" marker-start="url(#erdOne)" marker-end="url(#erdMany)"/>
+                        <!-- categories -> recommendations (1:N) -->
+                        <path d="M 110 337 L 110 396 L 720 396 L 720 375" fill="none" stroke="#29335c" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#erdMany)"/>
+                        <!-- posts -> post_metrics (1:N) -->
+                        <path d="M 295 380 L 295 402 L 155 402 L 155 413" fill="none" stroke="#29335c" stroke-width="1.6" marker-end="url(#erdMany)"/>
+                        <!-- posts <-> hashtag_post <-> hashtags -->
+                        <line x1="360" y1="380" x2="360" y2="443" stroke="#29335c" stroke-width="1.6" marker-end="url(#erdMany)"/>
+                        <line x1="475" y1="476" x2="425" y2="476" stroke="#29335c" stroke-width="1.6" marker-end="url(#erdMany)"/>
+                        <!-- posts <-> post_recommendation <-> recommendations -->
+                        <line x1="490" y1="296" x2="508" y2="296" stroke="#29335c" stroke-width="1.6" marker-end="url(#erdMany)"/>
+                        <line x1="680" y1="296" x2="662" y2="296" stroke="#29335c" stroke-width="1.6" marker-end="url(#erdMany)"/>
+                        <!-- recommendations <-> hashtag_recommendation <-> hashtags -->
+                        <line x1="782" y1="373" x2="782" y2="443" stroke="#29335c" stroke-width="1.6" marker-end="url(#erdMany)"/>
+                        <line x1="640" y1="476" x2="698" y2="476" stroke="#29335c" stroke-width="1.6" marker-end="url(#erdMany)"/>
+
+                        <!-- Legend -->
+                        <text x="20" y="563" font-size="10" fill="#57534e">Legenda: Garis kotak solid = Tabel Entitas · Garis kotak putus-putus = Tabel Pivot Many-to-Many (M:N) · PK = Primary Key · FK = Foreign Key · UK = Unique Key</text>
+                    </svg>

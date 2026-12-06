@@ -57,6 +57,12 @@
             "Composer\\Config::disableProcessTimeout",
             "../start.sh"
         ],
+        "docs:pdf": [
+            "./docs/export-pdf.sh"
+        ],
+        "docs:images": [
+            "./docs/export-diagrams.sh"
+        ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"

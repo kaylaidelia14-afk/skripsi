@@ -15,6 +15,30 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('dashboard'));
 
+Route::get('/dokumentasi', function () {
+    $path = base_path('docs/dokumentasi-skripsi.html');
+    abort_unless(file_exists($path), 404);
+
+    return response()->file($path, ['Content-Type' => 'text/html; charset=UTF-8']);
+})->name('docs.html');
+
+Route::get('/dokumentasi/pdf', function () {
+    $path = base_path('docs/dokumentasi-skripsi-papiama.pdf');
+    abort_unless(file_exists($path), 404, 'File PDF belum digenerate. Jalankan docs/export-pdf.sh.');
+
+    return response()->download($path, 'dokumentasi-skripsi-papiama.pdf', [
+        'Content-Type' => 'application/pdf',
+    ]);
+})->name('docs.pdf');
+
+Route::get('/dokumentasi/gambar/{filename}', function (string $filename) {
+    abort_unless(preg_match('/^[a-zA-Z0-9._-]+\.(png|svg)$/', $filename) === 1, 404);
+    $path = base_path('docs/gambar-skripsi/'.$filename);
+    abort_unless(file_exists($path), 404);
+
+    return response()->download($path, $filename);
+})->name('docs.image');
+
 Route::get('/login', Login::class)->name('login');
 
 Route::post('/logout', function () {

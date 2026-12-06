@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 920 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flowchart Algoritma Skor Popularitas dan Mesin Rekomendasi" width="920" height="340"><style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }</style><rect x="0" y="0" width="920" height="340" fill="#ffffff"/>
+                        <defs>
+                            <marker id="flArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#29335c"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Start Terminator -->
+                        <rect x="18" y="36" width="96" height="40" rx="20" fill="#29335c"/>
+                        <text x="66" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">MULAI</text>
+
+                        <!-- Input Parallelogram -->
+                        <polygon points="150,32 308,32 292,80 134,80" fill="#f2f4f9" stroke="#29335c" stroke-width="1.6"/>
+                        <text x="221" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#29335c">Baca Data 90 Hari</text>
+                        <text x="221" y="68" text-anchor="middle" font-size="9.2" fill="#57534e">posts &amp; post_metrics</text>
+
+                        <!-- Process 1: Delta harian -->
+                        <rect x="334" y="32" width="166" height="48" rx="6" fill="#fff" stroke="#29335c" stroke-width="1.6"/>
+                        <text x="417" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#1c1917">Hitung Delta Harian</text>
+                        <text x="417" y="68" text-anchor="middle" font-size="9.2" fill="#57534e">d_x = snap(t) − snap(t−1)</text>
+
+                        <!-- Decision: Umur >= 7 hari? -->
+                        <polygon points="598,18 670,56 598,94 526,56" fill="#fef3c7" stroke="#92400e" stroke-width="1.6"/>
+                        <text x="598" y="53" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">Snapshot</text>
+                        <text x="598" y="66" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">&ge; 7 hari?</text>
+
+                        <!-- Yes -> day_index = 6 -->
+                        <rect x="710" y="32" width="192" height="48" rx="6" fill="#dcfce7" stroke="#166534" stroke-width="1.5"/>
+                        <text x="806" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Ambil Snapshot Hari ke-7</text>
+                        <text x="806" y="68" text-anchor="middle" font-size="9.2" fill="#166534">views_7d, reach_7d (is_new=0)</text>
+
+                        <!-- No -> last snapshot -->
+                        <rect x="508" y="122" width="180" height="44" rx="6" fill="#fef4f1" stroke="#e4572e" stroke-width="1.5"/>
+                        <text x="598" y="141" text-anchor="middle" font-size="9.8" font-weight="700" fill="#ae3112">Pakai Snapshot Terakhir</text>
+                        <text x="598" y="155" text-anchor="middle" font-size="9.2" fill="#57534e">Tandai label "Baru" (is_new=1)</text>
+
+                        <!-- Process 2: Min-Max & Skor 0-100 -->
+                        <rect x="706" y="196" width="198" height="58" rx="6" fill="#fff" stroke="#e4572e" stroke-width="1.8"/>
+                        <text x="805" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3112">Normalisasi Min–Max &amp; Skor</text>
+                        <text x="805" y="231" text-anchor="middle" font-size="9" fill="#57534e">35% V7d + 30% ER + 15% R7d</text>
+                        <text x="805" y="244" text-anchor="middle" font-size="9" fill="#57534e">+ 20% (Save+Share Rate)</text>
+
+                        <!-- Process 3: Performance Index & Heatmap -->
+                        <rect x="444" y="196" width="224" height="58" rx="6" fill="#fff" stroke="#29335c" stroke-width="1.6"/>
+                        <text x="556" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="#29335c">Hitung Performance Index</text>
+                        <text x="556" y="231" text-anchor="middle" font-size="9.2" fill="#57534e">Top 3 Kategori + Format Terbaik +</text>
+                        <text x="556" y="244" text-anchor="middle" font-size="9.2" fill="#57534e">Hashtag ER Tinggi + Slot Heatmap</text>
+
+                        <!-- Decision: Duplikat 14 hari? -->
+                        <polygon points="342,188 414,225 342,262 270,225" fill="#fef3c7" stroke="#92400e" stroke-width="1.6"/>
+                        <text x="342" y="222" text-anchor="middle" font-size="9.2" font-weight="700" fill="#92400e">Duplikat</text>
+                        <text x="342" y="235" text-anchor="middle" font-size="9.2" font-weight="700" fill="#92400e">14 hari?</text>
+
+                        <!-- Save Recommendation -->
+                        <rect x="16" y="200" width="214" height="52" rx="6" fill="#dcfce7" stroke="#166534" stroke-width="1.6"/>
+                        <text x="123" y="220" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Simpan Rekomendasi + 3 Ref</text>
+                        <text x="123" y="235" text-anchor="middle" font-size="9.2" fill="#166534">Skor, Alasan, Jadwal &amp; Hashtag</text>
+
+                        <!-- Skip box -->
+                        <rect x="256" y="286" width="172" height="36" rx="6" fill="#f5f1eb" stroke="#a8a29e" stroke-width="1.4"/>
+                        <text x="342" y="308" text-anchor="middle" font-size="9.8" font-weight="600" fill="#57534e">Lewati Ide Duplikat</text>
+
+                        <!-- End Terminator -->
+                        <rect x="65" y="284" width="116" height="40" rx="20" fill="#29335c"/>
+                        <text x="123" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">SELESAI</text>
+
+                        <!-- Connectors -->
+                        <line x1="114" y1="56" x2="140" y2="56" stroke="#29335c" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <line x1="300" y1="56" x2="332" y2="56" stroke="#29335c" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <line x1="500" y1="56" x2="524" y2="56" stroke="#29335c" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <line x1="670" y1="56" x2="708" y2="56" stroke="#166534" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <text x="688" y="48" text-anchor="middle" font-size="9.2" font-weight="700" fill="#166534">Ya</text>
+                        <line x1="598" y1="94" x2="598" y2="120" stroke="#e4572e" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <text x="615" y="110" font-size="9.2" font-weight="700" fill="#ae3112">Tidak</text>
+
+                        <line x1="806" y1="80" x2="806" y2="194" stroke="#29335c" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <path d="M 688 144 L 806 144" fill="none" stroke="#29335c" stroke-width="1.5"/>
+
+                        <line x1="706" y1="225" x2="670" y2="225" stroke="#29335c" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <line x1="444" y1="225" x2="416" y2="225" stroke="#29335c" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <line x1="270" y1="225" x2="232" y2="225" stroke="#166534" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <text x="252" y="218" text-anchor="middle" font-size="9.2" font-weight="700" fill="#166534">Tidak</text>
+
+                        <line x1="342" y1="262" x2="342" y2="284" stroke="#92400e" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <text x="355" y="276" font-size="9.2" font-weight="700" fill="#92400e">Ya</text>
+
+                        <line x1="123" y1="252" x2="123" y2="282" stroke="#29335c" stroke-width="1.5" marker-end="url(#flArr)"/>
+                        <line x1="256" y1="304" x2="183" y2="304" stroke="#29335c" stroke-width="1.5" marker-end="url(#flArr)"/>
+                    </svg>
