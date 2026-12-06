@@ -75,7 +75,6 @@ class Index extends Component
             $this->toastMessage = "Kategori \"{$this->name}\" diperbarui.";
         } else {
             $categories->push([
-                'id' => ($categories->max('id') ?? 0) + 1,
                 'name' => $this->name,
                 'slug' => Str::slug($this->name),
                 'color' => $this->color,

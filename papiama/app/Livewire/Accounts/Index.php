@@ -69,15 +69,17 @@ class Index extends Component
         ]);
 
         $accounts = $service->getAccounts();
-        $masked = trim($this->accessToken) !== '' ? '••••'.substr(trim($this->accessToken), -4) : null;
+        $rawToken = trim($this->accessToken);
+        $masked = $rawToken !== '' ? '••••'.substr($rawToken, -4) : null;
 
         if ($this->editingId) {
-            $accounts = $accounts->map(function (array $a) use ($masked) {
+            $accounts = $accounts->map(function (array $a) use ($masked, $rawToken) {
                 if ((int) $a['id'] === $this->editingId) {
                     $a['username'] = $this->username;
                     $a['ig_user_id'] = $this->igUserId;
                     $a['is_active'] = $this->isActive;
                     if ($masked) {
+                        $a['access_token'] = $rawToken;
                         $a['token_masked'] = $masked;
                         $a['token_expires_at'] = now('Asia/Jakarta')->addDays(60)->toIso8601String();
                     }
@@ -88,11 +90,11 @@ class Index extends Component
             $this->toastMessage = "Akun @{$this->username} berhasil diperbarui.";
         } else {
             $accounts->push([
-                'id' => ($accounts->max('id') ?? 0) + 1,
                 'ig_user_id' => $this->igUserId,
                 'username' => $this->username,
                 'name' => $this->username,
                 'profile_picture_url' => 'https://picsum.photos/seed/'.$this->username.'/200/200',
+                'access_token' => $rawToken,
                 'token_masked' => $masked,
                 'token_expires_at' => now('Asia/Jakarta')->addDays(60)->toIso8601String(),
                 'is_active' => $this->isActive,
@@ -149,12 +151,11 @@ class Index extends Component
         $isDummyAccount = $account['username'] === 'papiama';
         $logs = $service->getSyncLogs();
         $logs->prepend([
-            'id' => ($logs->max('id') ?? 0) + 1,
             'instagram_account_id' => $id,
             'status' => 'berhasil',
             'posts_synced' => $isDummyAccount ? 46 : 0,
             'metrics_synced' => $isDummyAccount ? 46 : 0,
-            'message' => 'Sinkronisasi manual (simulasi Fase 2)',
+            'message' => 'Sinkronisasi manual (data dummy MySQL)',
             'started_at' => $now->copy()->subSeconds(4)->toIso8601String(),
             'finished_at' => $now->toIso8601String(),
         ]);

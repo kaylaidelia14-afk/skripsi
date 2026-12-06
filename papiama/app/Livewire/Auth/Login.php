@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Auth;
 
+use App\Models\User;
 use App\Services\DummyAnalyticsService;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -45,22 +47,25 @@ class Login extends Component
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        $user = $service->getUsers()->first(
-            fn (array $u) => strtolower($u['email']) === strtolower(trim($this->email))
-        );
+        $userModel = User::query()
+            ->whereRaw('LOWER(email) = ?', [strtolower(trim($this->email))])
+            ->first();
 
-        if (! $user || $this->password !== 'password') {
+        if (! $userModel || ! Hash::check($this->password, $userModel->password)) {
             $this->errorMessage = 'Email atau kata sandi salah. Gunakan password "password" untuk akun demo.';
 
             return;
         }
 
-        if (! ($user['is_active'] ?? true)) {
+        if (! ($userModel->is_active ?? true)) {
             $this->errorMessage = 'Akun ini sedang dinonaktifkan oleh Admin.';
 
             return;
         }
 
+        $userModel->forceFill(['last_login_at' => now('Asia/Jakarta')])->save();
+
+        $user = $service->getUsers()->firstWhere('id', $userModel->id);
         session(['papiama_user' => $user]);
         $this->redirectRoute('dashboard');
     }

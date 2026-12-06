@@ -12,14 +12,23 @@ use App\Livewire\Posts\Show as PostsShow;
 use App\Livewire\Recommendations;
 use App\Livewire\Users\Index as UsersIndex;
 use App\Services\DummyAnalyticsService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 class UiRoutesTest extends TestCase
 {
+    use RefreshDatabase;
+
     private array $admin = ['id' => 1, 'name' => 'Admin Papiama', 'email' => 'admin@papiama.test', 'role' => 'admin'];
 
     private array $analis = ['id' => 2, 'name' => 'Tim Marketing', 'email' => 'marketing@papiama.test', 'role' => 'analis'];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+    }
 
     public function test_guests_are_redirected_to_login(): void
     {

@@ -2,12 +2,23 @@
 
 namespace App\Services;
 
+use App\Models\AccountMetric;
+use App\Models\Category;
+use App\Models\Hashtag;
+use App\Models\InstagramAccount;
+use App\Models\Post;
+use App\Models\PostMetric;
+use App\Models\Recommendation;
+use App\Models\SyncLog;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
- * Sumber data UI fase 2: membaca data dummy Instagram dari docs/05-data-dummy.
- * Perubahan (akun, kategori, pengguna, status rekomendasi) disimpan di session.
+ * Sumber data analitik Instagram Papiama dari database (MySQL / SQLite).
+ * Menggunakan data dummy hasil seeder selagi API resmi Meta belum terhubung.
  * Rumus mengikuti docs/03-teknis/algoritma-analisis.md.
  */
 class DummyAnalyticsService
@@ -23,90 +34,242 @@ class DummyAnalyticsService
     /** Hashtag merek yang ada di (hampir) semua postingan — tidak informatif untuk analisis. */
     public const BRAND_HASHTAGS = ['papiama', 'kulinerjakarta'];
 
-    /** @var array<string, array> */
-    private static array $rawCache = [];
-
-    private static ?Collection $dailyMetricsCache = null;
+    private ?Collection $dailyMetricsCache = null;
 
     public function anchorDate(): Carbon
     {
-        return Carbon::parse(self::ANCHOR_DATE, 'Asia/Jakarta')->endOfDay();
+        $latest = AccountMetric::query()->max('date');
+
+        return Carbon::parse($latest ?: self::ANCHOR_DATE, 'Asia/Jakarta')->endOfDay();
     }
 
     // ------------------------------------------------------------------
-    // Data master (sebagian bisa diubah lewat UI → disimpan di session)
+    // Data master (disimpan langsung ke database)
     // ------------------------------------------------------------------
 
     public function getUsers(): Collection
     {
-        return $this->sessionBacked('papiama_demo_users', fn () => collect($this->loadJson('users.json'))
-            ->map(fn (array $u) => array_merge($u, [
-                'is_active' => true,
-                'last_login_at' => $u['role'] === 'admin' ? '2026-12-06T08:15:00+07:00' : '2026-12-05T19:40:00+07:00',
-            ])));
+        return User::query()
+            ->orderBy('id')
+            ->get()
+            ->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'role' => $u->role ?? 'analis',
+                'is_active' => (bool) ($u->is_active ?? true),
+                'last_login_at' => $u->last_login_at?->timezone('Asia/Jakarta')->toIso8601String(),
+            ]);
     }
 
     public function saveUsers(Collection $users): void
     {
-        session(['papiama_demo_users' => $users->values()->all()]);
+        $keptIds = [];
+
+        foreach ($users as $u) {
+            $existing = isset($u['id']) ? User::find($u['id']) : null;
+
+            if ($existing) {
+                $existing->name = $u['name'];
+                $existing->email = $u['email'];
+                $existing->role = $u['role'] ?? 'analis';
+                $existing->is_active = (bool) ($u['is_active'] ?? true);
+                if (! empty($u['password'])) {
+                    $existing->password = Hash::make($u['password']);
+                }
+                $existing->save();
+                $keptIds[] = $existing->id;
+            } else {
+                $created = User::create([
+                    'name' => $u['name'],
+                    'email' => $u['email'],
+                    'role' => $u['role'] ?? 'analis',
+                    'is_active' => (bool) ($u['is_active'] ?? true),
+                    'password' => Hash::make(! empty($u['password']) ? $u['password'] : 'password'),
+                    'last_login_at' => ! empty($u['last_login_at']) ? Carbon::parse($u['last_login_at']) : null,
+                ]);
+                $keptIds[] = $created->id;
+            }
+        }
+
+        User::query()->whereNotIn('id', $keptIds)->delete();
     }
 
     public function getAccounts(): Collection
     {
-        $accounts = $this->sessionBacked('papiama_demo_accounts', fn () => collect($this->loadJson('instagram_accounts.json'))
-            ->map(function (array $a) {
-                $token = $a['access_token'] ?? '';
-                unset($a['access_token']);
+        $latestMetrics = AccountMetric::query()
+            ->orderBy('date')
+            ->get()
+            ->groupBy('instagram_account_id')
+            ->map->last();
 
-                return array_merge($a, ['token_masked' => '••••'.substr($token, -4)]);
-            }));
+        $anchorStart = $this->anchorDate()->startOfDay();
 
-        $latestMetrics = $this->getAccountMetrics()->groupBy('instagram_account_id')->map->last();
+        return InstagramAccount::query()
+            ->orderBy('id')
+            ->get()
+            ->map(function (InstagramAccount $a) use ($latestMetrics, $anchorStart) {
+                try {
+                    $rawToken = (string) $a->access_token;
+                } catch (\Throwable) {
+                    $rawToken = '';
+                }
 
-        return $accounts->map(function (array $a) use ($latestMetrics) {
-            $expires = $a['token_expires_at'] ? Carbon::parse($a['token_expires_at']) : null;
-            $a['token_days_left'] = $expires ? (int) floor($this->anchorDate()->startOfDay()->diffInDays($expires, false)) : null;
-            $a['followers_count'] = $latestMetrics->get($a['id'])['followers_count'] ?? null;
+                $expires = $a->token_expires_at?->timezone('Asia/Jakarta');
 
-            return $a;
-        });
+                return [
+                    'id' => $a->id,
+                    'ig_user_id' => $a->ig_user_id,
+                    'username' => $a->username,
+                    'name' => $a->name,
+                    'profile_picture_url' => $a->profile_picture_url,
+                    'token_masked' => '••••'.substr($rawToken !== '' ? $rawToken : '0000', -4),
+                    'token_expires_at' => $expires?->toIso8601String(),
+                    'token_days_left' => $expires ? (int) floor($anchorStart->diffInDays($expires, false)) : null,
+                    'is_active' => (bool) $a->is_active,
+                    'last_synced_at' => $a->last_synced_at?->timezone('Asia/Jakarta')->toIso8601String(),
+                    'followers_count' => $latestMetrics->get($a->id)?->followers_count,
+                ];
+            });
     }
 
     public function saveAccounts(Collection $accounts): void
     {
-        $fields = ['id', 'ig_user_id', 'username', 'name', 'profile_picture_url', 'token_masked', 'token_expires_at', 'is_active', 'last_synced_at'];
-        session(['papiama_demo_accounts' => $accounts->map(fn (array $a) => array_intersect_key($a, array_flip($fields)))->values()->all()]);
+        foreach ($accounts as $a) {
+            $existing = isset($a['id']) ? InstagramAccount::find($a['id']) : null;
+
+            $payload = [
+                'ig_user_id' => $a['ig_user_id'],
+                'username' => $a['username'],
+                'name' => $a['name'] ?? $a['username'],
+                'profile_picture_url' => $a['profile_picture_url'] ?? null,
+                'token_expires_at' => ! empty($a['token_expires_at']) ? Carbon::parse($a['token_expires_at']) : null,
+                'is_active' => (bool) ($a['is_active'] ?? true),
+                'last_synced_at' => ! empty($a['last_synced_at']) ? Carbon::parse($a['last_synced_at']) : null,
+            ];
+
+            if (! empty($a['access_token'])) {
+                $payload['access_token'] = $a['access_token'];
+            } elseif (! $existing) {
+                $payload['access_token'] = $a['token_masked'] ?? 'DUMMY-TOKEN';
+            }
+
+            if ($existing) {
+                $existing->update($payload);
+            } else {
+                InstagramAccount::create($payload);
+            }
+        }
     }
 
     public function getAccountMetrics(): Collection
     {
-        return collect($this->loadJson('account_metrics.json'));
+        return AccountMetric::query()
+            ->orderBy('date')
+            ->get()
+            ->map(fn (AccountMetric $m) => [
+                'id' => $m->id,
+                'instagram_account_id' => $m->instagram_account_id,
+                'date' => $m->date->toDateString(),
+                'followers_count' => (int) $m->followers_count,
+                'new_followers' => (int) $m->new_followers,
+                'reach' => (int) $m->reach,
+                'views' => (int) $m->views,
+                'profile_views' => (int) $m->profile_views,
+                'website_clicks' => (int) $m->website_clicks,
+            ]);
     }
 
     public function getCategories(): Collection
     {
-        return $this->sessionBacked('papiama_demo_categories', fn () => collect($this->loadJson('categories.json')));
+        return Category::query()
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Category $c) => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'slug' => $c->slug,
+                'color' => $c->color,
+                'keywords' => $c->keywords ?? [],
+            ]);
     }
 
     public function saveCategories(Collection $categories): void
     {
-        session(['papiama_demo_categories' => $categories->values()->all()]);
+        foreach ($categories as $c) {
+            $existing = isset($c['id']) ? Category::find($c['id']) : null;
+            $slug = $c['slug'] ?? Str::slug($c['name']);
+
+            if ($existing) {
+                $existing->update([
+                    'name' => $c['name'],
+                    'color' => $c['color'],
+                    'keywords' => $c['keywords'] ?? [],
+                ]);
+            } else {
+                $uniqueSlug = $slug;
+                $suffix = 2;
+                while (Category::where('slug', $uniqueSlug)->exists()) {
+                    $uniqueSlug = $slug.'-'.$suffix++;
+                }
+
+                Category::create([
+                    'name' => $c['name'],
+                    'slug' => $uniqueSlug,
+                    'color' => $c['color'],
+                    'keywords' => $c['keywords'] ?? [],
+                ]);
+            }
+        }
     }
 
     public function getHashtags(): Collection
     {
-        return collect($this->loadJson('hashtags.json'));
+        return Hashtag::query()
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Hashtag $h) => [
+                'id' => $h->id,
+                'name' => $h->name,
+            ]);
     }
 
     public function getSyncLogs(): Collection
     {
-        return $this->sessionBacked('papiama_demo_sync_logs', fn () => collect($this->loadJson('sync_logs.json')))
-            ->sortByDesc('started_at')->values();
+        return SyncLog::query()
+            ->orderByDesc('started_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (SyncLog $l) => [
+                'id' => $l->id,
+                'instagram_account_id' => $l->instagram_account_id,
+                'status' => $l->status,
+                'posts_synced' => (int) $l->posts_synced,
+                'metrics_synced' => (int) $l->metrics_synced,
+                'message' => $l->message,
+                'started_at' => $l->started_at?->timezone('Asia/Jakarta')->toIso8601String(),
+                'finished_at' => $l->finished_at?->timezone('Asia/Jakarta')->toIso8601String(),
+            ]);
     }
 
     public function saveSyncLogs(Collection $logs): void
     {
-        session(['papiama_demo_sync_logs' => $logs->values()->all()]);
+        foreach ($logs as $l) {
+            $existing = isset($l['id']) ? SyncLog::find($l['id']) : null;
+            if ($existing) {
+                continue;
+            }
+
+            SyncLog::create([
+                'instagram_account_id' => $l['instagram_account_id'],
+                'status' => $l['status'],
+                'posts_synced' => (int) ($l['posts_synced'] ?? 0),
+                'metrics_synced' => (int) ($l['metrics_synced'] ?? 0),
+                'message' => $l['message'] ?? null,
+                'started_at' => ! empty($l['started_at']) ? Carbon::parse($l['started_at']) : null,
+                'finished_at' => ! empty($l['finished_at']) ? Carbon::parse($l['finished_at']) : null,
+            ]);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -147,9 +310,12 @@ class DummyAnalyticsService
     /** Ubah kategori postingan secara manual → dikunci agar tidak ditimpa klasifikasi otomatis. */
     public function setPostCategory(int $postId, ?int $categoryId): void
     {
-        $overrides = session('papiama_demo_post_categories', []);
-        $overrides[$postId] = $categoryId;
-        session(['papiama_demo_post_categories' => $overrides]);
+        Post::query()
+            ->whereKey($postId)
+            ->update([
+                'category_id' => $categoryId,
+                'category_locked' => true,
+            ]);
     }
 
     // ------------------------------------------------------------------
@@ -158,44 +324,62 @@ class DummyAnalyticsService
 
     public function getRecommendations(): Collection
     {
-        $recs = $this->sessionBacked('papiama_demo_recommendations', fn () => collect($this->loadJson('recommendations.json'))
-            ->map(function (array $r) {
-                $r['reviewed_by_name'] = $r['status'] !== 'baru' ? 'Tim Marketing' : null;
-                $r['reviewed_at'] = $r['status'] !== 'baru' ? '2026-12-06T09:30:00+07:00' : null;
-
-                return $r;
-            }));
-
         $categories = $this->getCategories()->keyBy('id');
         $accounts = $this->getAccounts()->keyBy('id');
         $hashtags = $this->getHashtags()->keyBy('id');
         $posts = $this->getEnrichedPosts()->keyBy('id');
 
-        return $recs->map(function (array $r) use ($categories, $accounts, $hashtags, $posts) {
-            $r['category'] = $categories->get($r['category_id']);
-            $r['account'] = $accounts->get($r['instagram_account_id']);
-            $r['format_label'] = self::FORMATS[$r['format']]['label'] ?? ucfirst($r['format']);
-            $r['hashtags'] = collect($r['hashtag_ids'] ?? [])->map(fn ($id) => $hashtags->get($id))->filter()->values()->all();
-            $r['reference_posts'] = collect($r['post_ids'] ?? [])->map(fn ($id) => $posts->get($id))->filter()->values()->all();
+        return Recommendation::query()
+            ->with(['reviewer', 'hashtags:id', 'posts:id'])
+            ->orderByDesc('score')
+            ->get()
+            ->map(function (Recommendation $r) use ($categories, $accounts, $hashtags, $posts) {
+                $hashtagIds = $r->hashtags->pluck('id')->all();
+                $postIds = $r->posts->pluck('id')->all();
 
-            return $r;
-        })->sortByDesc('score')->values();
+                return [
+                    'id' => $r->id,
+                    'instagram_account_id' => $r->instagram_account_id,
+                    'category_id' => $r->category_id,
+                    'format' => $r->format,
+                    'title' => $r->title,
+                    'reason' => $r->reason,
+                    'score' => (float) $r->score,
+                    'suggested_day' => (int) $r->suggested_day,
+                    'suggested_hour' => (int) $r->suggested_hour,
+                    'status' => $r->status,
+                    'reviewed_by' => $r->reviewed_by,
+                    'reviewed_by_name' => $r->reviewer?->name,
+                    'reviewed_at' => $r->reviewed_at?->timezone('Asia/Jakarta')->toIso8601String(),
+                    'period_start' => $r->period_start->toDateString(),
+                    'period_end' => $r->period_end->toDateString(),
+                    'hashtag_ids' => $hashtagIds,
+                    'post_ids' => $postIds,
+                    'category' => $categories->get($r->category_id),
+                    'account' => $accounts->get($r->instagram_account_id),
+                    'format_label' => self::FORMATS[$r->format]['label'] ?? ucfirst($r->format),
+                    'hashtags' => collect($hashtagIds)->map(fn ($id) => $hashtags->get($id))->filter()->values()->all(),
+                    'reference_posts' => collect($postIds)->map(fn ($id) => $posts->get($id))->filter()->values()->all(),
+                ];
+            })
+            ->values();
     }
 
     public function updateRecommendationStatus(int $id, string $status, string $reviewerName): void
     {
-        $this->getRecommendations();
-        $items = collect(session('papiama_demo_recommendations'))->map(function (array $r) use ($id, $status, $reviewerName) {
-            if ((int) $r['id'] === $id) {
-                $r['status'] = $status;
-                $r['reviewed_by_name'] = $reviewerName;
-                $r['reviewed_at'] = now('Asia/Jakarta')->toIso8601String();
-            }
+        $rec = Recommendation::find($id);
+        if (! $rec) {
+            return;
+        }
 
-            return $r;
-        })->values()->all();
+        $reviewerId = session('papiama_user.id')
+            ?? User::query()->where('name', $reviewerName)->value('id');
 
-        session(['papiama_demo_recommendations' => $items]);
+        $rec->update([
+            'status' => $status,
+            'reviewed_by' => $reviewerId,
+            'reviewed_at' => now('Asia/Jakarta'),
+        ]);
     }
 
     // ------------------------------------------------------------------
@@ -208,18 +392,35 @@ class DummyAnalyticsService
      */
     public function getDailyPostMetrics(): Collection
     {
-        if (self::$dailyMetricsCache) {
-            return self::$dailyMetricsCache;
+        if ($this->dailyMetricsCache !== null) {
+            return $this->dailyMetricsCache;
         }
 
         $fields = ['views', 'reach', 'likes', 'comments', 'shares', 'saves'];
 
-        return self::$dailyMetricsCache = collect($this->loadJson('post_metrics.json'))
+        $rows = PostMetric::query()
+            ->orderBy('post_id')
+            ->orderBy('date')
+            ->get()
+            ->map(fn (PostMetric $m) => [
+                'id' => $m->id,
+                'post_id' => $m->post_id,
+                'date' => $m->date->toDateString(),
+                'views' => (int) $m->views,
+                'reach' => (int) $m->reach,
+                'likes' => (int) $m->likes,
+                'comments' => (int) $m->comments,
+                'shares' => (int) $m->shares,
+                'saves' => (int) $m->saves,
+                'avg_watch_ms' => $m->avg_watch_ms !== null ? (int) $m->avg_watch_ms : null,
+            ]);
+
+        return $this->dailyMetricsCache = $rows
             ->groupBy('post_id')
-            ->flatMap(function (Collection $rows) use ($fields) {
+            ->flatMap(function (Collection $postRows) use ($fields) {
                 $prev = array_fill_keys($fields, 0);
 
-                return $rows->sortBy('date')->values()->map(function (array $m, int $i) use (&$prev, $fields) {
+                return $postRows->sortBy('date')->values()->map(function (array $m, int $i) use (&$prev, $fields) {
                     foreach ($fields as $f) {
                         $m['d_'.$f] = $m[$f] - $prev[$f];
                         $prev[$f] = $m[$f];
@@ -244,14 +445,36 @@ class DummyAnalyticsService
 
         $categories = $this->getCategories()->keyBy('id');
         $hashtags = $this->getHashtags()->keyBy('id');
-        $overrides = session('papiama_demo_post_categories', []);
         $metricsByPost = $this->getDailyPostMetrics()->groupBy('post_id');
 
-        $items = collect($this->loadJson('posts.json'))->map(function (array $p) use ($categories, $hashtags, $overrides, $metricsByPost, $start, $endDate, $end) {
-            if (array_key_exists($p['id'], $overrides)) {
-                $p['category_id'] = $overrides[$p['id']];
-                $p['category_locked'] = true;
-            }
+        $dbPosts = Post::query()
+            ->with('hashtags:id')
+            ->orderBy('id')
+            ->get();
+
+        $items = $dbPosts->map(function (Post $postModel) use ($categories, $hashtags, $metricsByPost, $start, $endDate, $end) {
+            $hashtagIds = $postModel->hashtags->pluck('id')->all();
+            $postedAt = $postModel->posted_at->timezone('Asia/Jakarta');
+
+            $p = [
+                'id' => $postModel->id,
+                'instagram_account_id' => $postModel->instagram_account_id,
+                'category_id' => $postModel->category_id,
+                'ig_media_id' => $postModel->ig_media_id,
+                'media_type' => $postModel->media_type,
+                'media_product_type' => $postModel->media_product_type,
+                'format' => $postModel->format,
+                'caption' => $postModel->caption,
+                'caption_length' => (int) $postModel->caption_length,
+                'permalink' => $postModel->permalink,
+                'thumbnail_url' => $postModel->thumbnail_url,
+                'posted_at' => $postedAt->toIso8601String(),
+                'category_locked' => (bool) $postModel->category_locked,
+                'hashtag_ids' => $hashtagIds,
+                'views' => (int) $postModel->views,
+                'reach' => (int) $postModel->reach,
+                'engagement_rate' => (float) $postModel->engagement_rate,
+            ];
 
             $rows = $metricsByPost->get($p['id'], collect())->sortBy('date')->values();
             $last = $rows->last() ?? [];
@@ -262,13 +485,12 @@ class DummyAnalyticsService
             $reach = $last['reach'] ?? 0;
             $periodReach = (int) $period->sum('d_reach');
             $periodInteractions = (int) $period->sum(fn (array $m) => $interactions($m, 'd_'));
-            $postedAt = Carbon::parse($p['posted_at']);
 
             return array_merge($p, [
                 'title' => trim(strtok($p['caption'] ?? '', "\n")) ?: 'Tanpa caption',
                 'format_label' => self::FORMATS[$p['format']]['label'] ?? ucfirst($p['format']),
                 'category' => $p['category_id'] ? $categories->get($p['category_id']) : null,
-                'hashtags' => collect($p['hashtag_ids'] ?? [])->map(fn ($id) => $hashtags->get($id))->filter()->values()->all(),
+                'hashtags' => collect($hashtagIds)->map(fn ($id) => $hashtags->get($id))->filter()->values()->all(),
                 'likes' => $last['likes'] ?? 0,
                 'comments' => $last['comments'] ?? 0,
                 'shares' => $last['shares'] ?? 0,
@@ -291,12 +513,12 @@ class DummyAnalyticsService
         });
 
         // Skor popularitas: 35% views 7 hari + 30% ER + 15% reach 7 hari + 20% (save+share rate)
-        $range = fn (string $key) => [$items->min($key), $items->max($key)];
+        $range = fn (string $key) => [$items->min($key) ?? 0, $items->max($key) ?? 0];
         [$minV, $maxV] = $range('views_7d');
         [$minE, $maxE] = $range('er');
         [$minR, $maxR] = $range('reach_7d');
         $ssRates = $items->map(fn ($p) => $p['save_rate'] + $p['share_rate']);
-        [$minS, $maxS] = [$ssRates->min(), $ssRates->max()];
+        [$minS, $maxS] = [$ssRates->min() ?? 0, $ssRates->max() ?? 0];
 
         return $items->map(function (array $p) use ($minV, $maxV, $minE, $maxE, $minR, $maxR, $minS, $maxS) {
             $p['score'] = round(100 * (
@@ -354,8 +576,12 @@ class DummyAnalyticsService
         $curEr = $er($daily->filter($inRange($cur)));
         $prevEr = $er($daily->filter($inRange($prev)));
 
-        $posts = collect($this->loadJson('posts.json'));
-        $postsIn = fn (array $range) => $posts->filter(fn ($p) => substr($p['posted_at'], 0, 10) >= $range[0] && substr($p['posted_at'], 0, 10) <= $range[1])->count();
+        $posts = Post::query()->get(['posted_at']);
+        $postsIn = fn (array $range) => $posts->filter(function (Post $p) use ($range) {
+            $d = $p->posted_at->timezone('Asia/Jakarta')->toDateString();
+
+            return $d >= $range[0] && $d <= $range[1];
+        })->count();
 
         $followersEnd = $accCur->last()['followers_count'] ?? 0;
         $followersStart = $accPrev->last()['followers_count'] ?? ($accCur->first()['followers_count'] ?? 0);
@@ -560,29 +786,8 @@ class DummyAnalyticsService
         ];
     }
 
-    private function sessionBacked(string $key, callable $initial): Collection
-    {
-        if (! session()->has($key)) {
-            session([$key => $initial()->values()->all()]);
-        }
-
-        return collect(session($key));
-    }
-
     private function minMax(float|int $val, float|int $min, float|int $max): float
     {
         return $max <= $min ? 0.5 : ($val - $min) / ($max - $min);
-    }
-
-    private function loadJson(string $filename): array
-    {
-        if (isset(self::$rawCache[$filename])) {
-            return self::$rawCache[$filename];
-        }
-
-        $path = base_path('docs/05-data-dummy/'.$filename);
-        $decoded = file_exists($path) ? json_decode(file_get_contents($path), true) : null;
-
-        return self::$rawCache[$filename] = is_array($decoded) ? $decoded : [];
     }
 }

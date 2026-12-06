@@ -74,17 +74,19 @@ class Index extends Component
                 $u['email'] = $this->email;
                 $u['role'] = $this->role;
                 $u['is_active'] = $this->isActive;
+                if ($this->password !== '') {
+                    $u['password'] = $this->password;
+                }
 
                 return $u;
             });
             $this->toastMessage = "Data pengguna \"{$this->name}\" berhasil diperbarui.";
         } else {
-            $nextId = ($users->max('id') ?? 0) + 1;
             $users->push([
-                'id' => $nextId,
                 'name' => $this->name,
                 'email' => $this->email,
                 'role' => $this->role,
+                'password' => $this->password,
                 'is_active' => $this->isActive,
                 'last_login_at' => null,
             ]);
