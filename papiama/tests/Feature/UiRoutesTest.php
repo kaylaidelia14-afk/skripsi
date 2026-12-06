@@ -1,0 +1,141 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\Accounts\Index as AccountsIndex;
+use App\Livewire\Analysis;
+use App\Livewire\Auth\Login;
+use App\Livewire\Categories\Index as CategoriesIndex;
+use App\Livewire\Dashboard;
+use App\Livewire\Posts\Index as PostsIndex;
+use App\Livewire\Posts\Show as PostsShow;
+use App\Livewire\Recommendations;
+use App\Livewire\Users\Index as UsersIndex;
+use App\Services\DummyAnalyticsService;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class UiRoutesTest extends TestCase
+{
+    private array $admin = ['id' => 1, 'name' => 'Admin Papiama', 'email' => 'admin@papiama.test', 'role' => 'admin'];
+
+    private array $analis = ['id' => 2, 'name' => 'Tim Marketing', 'email' => 'marketing@papiama.test', 'role' => 'analis'];
+
+    public function test_guests_are_redirected_to_login(): void
+    {
+        foreach (['/dashboard', '/postingan', '/analisis', '/rekomendasi', '/akun', '/kategori'] as $url) {
+            $this->get($url)->assertRedirect('/login');
+        }
+    }
+
+    public function test_login_page_renders(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Masuk ke Dashboard')
+            ->assertSee('Instagram Analytics');
+    }
+
+    public function test_analis_can_access_analytics_pages_but_not_admin_pages(): void
+    {
+        $this->withSession(['papiama_user' => $this->analis]);
+
+        $this->get('/dashboard')->assertOk()->assertSee('Followers')->assertSee('@papiama')->assertSee('Views per Format');
+        $this->get('/postingan')->assertOk()->assertSee('Ayam Geprek Level 5');
+        $this->get('/postingan?view=table')->assertOk()->assertSee('Reach');
+        $this->get('/postingan/1')->assertOk()->assertSee('Skor Popularitas')->assertSee('Buka di Instagram');
+        $this->get('/analisis')->assertOk()->assertSee('Perbandingan Rata-rata Views');
+        $this->get('/rekomendasi')->assertOk()->assertSee('Reels menu baru bertema pedas');
+
+        foreach (['/akun', '/akun/log', '/kategori', '/pengguna'] as $url) {
+            $this->get($url)->assertForbidden();
+        }
+    }
+
+    public function test_admin_can_access_admin_pages(): void
+    {
+        $this->withSession(['papiama_user' => $this->admin]);
+
+        $this->get('/akun')->assertOk()->assertSee('@papiama')->assertSee('17841400000000001');
+        $this->get('/akun/log')->assertOk()->assertSee('Rate limit');
+        $this->get('/kategori')->assertOk()->assertSee('Menu Baru')->assertSee('#menubaru');
+        $this->get('/pengguna')->assertOk()->assertSee('marketing@papiama.test');
+    }
+
+    public function test_old_multi_platform_routes_are_gone(): void
+    {
+        $this->withSession(['papiama_user' => $this->admin]);
+
+        $this->get('/konten')->assertNotFound();
+        $this->get('/sumber-data')->assertNotFound();
+    }
+
+    public function test_livewire_interactive_components_work(): void
+    {
+        $this->withSession(['papiama_user' => $this->admin]);
+
+        Livewire::test(Dashboard::class)->set('period', 7)->assertSee('vs 7 hari sebelumnya');
+
+        foreach (array_keys(Analysis::TABS) as $tab) {
+            Livewire::test(Analysis::class)->call('setTab', $tab)->assertSet('tab', $tab)->assertOk();
+        }
+        Livewire::test(Analysis::class)->call('setTab', 'timing')->assertSee('Heatmap Waktu Posting')->set('heatmapFormat', 'reels')->assertOk();
+
+        Livewire::test(Recommendations::class)->call('updateStatus', 1, 'diterima')->assertSee('Rekomendasi berhasil diterima');
+
+        Livewire::test(PostsIndex::class)
+            ->set('search', 'Ayam Geprek')->assertSee('Ayam Geprek Level 5')
+            ->set('format', 'reels')->set('view', 'table')->assertOk();
+
+        Livewire::test(AccountsIndex::class)
+            ->call('testConnection', 1)->assertSee('berhasil')
+            ->call('openCreate')->set('username', '@papiama.cabang2')->set('igUserId', '17841400000000002')
+            ->set('accessToken', 'TOKEN-UJI-12345')->call('save')
+            ->assertHasNoErrors()->assertSee('@papiama.cabang2');
+
+        Livewire::test(CategoriesIndex::class)->call('reclassify')->assertSee('postingan diperiksa');
+
+        Livewire::test(UsersIndex::class)
+            ->call('openCreate')->set('name', 'Analis Baru')->set('email', 'baru@papiama.test')
+            ->set('role', 'analis')->call('save')->assertSee('Analis Baru');
+    }
+
+    public function test_manual_category_change_is_locked(): void
+    {
+        $this->withSession(['papiama_user' => $this->admin]);
+
+        Livewire::test(PostsShow::class, ['id' => 1])
+            ->set('categoryId', '6')
+            ->assertSee('dikunci');
+
+        $post = app(DummyAnalyticsService::class)->getEnrichedPosts()->firstWhere('id', 1);
+        $this->assertSame(6, $post['category_id']);
+        $this->assertTrue($post['category_locked']);
+    }
+
+    public function test_analytics_follow_dummy_data_patterns(): void
+    {
+        $service = app(DummyAnalyticsService::class);
+
+        $formats = $service->getGroupAnalysis('format', 90)['rows'];
+        $this->assertSame('Reels', $formats->first()['label']);
+
+        $categories = $service->getGroupAnalysis('category', 90)['rows']->take(2)->pluck('label')->all();
+        $this->assertContains('Menu Baru', $categories);
+
+        // angka harian dihitung dari selisih snapshot kumulatif
+        $rows = $service->getDailyPostMetrics()->where('post_id', 1)->values();
+        $this->assertSame($rows->last()['views'], $rows->sum('d_views'));
+
+        // setiap postingan dummy terklasifikasi sesuai kategori aslinya dari kata kunci
+        $posts = $service->getEnrichedPosts();
+        foreach ($posts as $post) {
+            $this->assertSame($post['category_id'], $service->classifyCaption($post['caption']), $post['title']);
+        }
+    }
+
+    public function test_login_component_allows_quick_login(): void
+    {
+        Livewire::test(Login::class)->call('quickLogin', 'analis')->assertRedirect('/dashboard');
+    }
+}

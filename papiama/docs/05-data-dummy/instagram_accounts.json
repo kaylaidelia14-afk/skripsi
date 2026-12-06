@@ -1,0 +1,13 @@
+[
+    {
+        "id": 1,
+        "ig_user_id": "17841400000000001",
+        "username": "papiama",
+        "name": "Papiama Restaurant",
+        "profile_picture_url": "https://picsum.photos/seed/papiama/200/200",
+        "access_token": "DUMMY-TOKEN-JANGAN-DIPAKAI",
+        "token_expires_at": "2027-01-20T00:00:00+07:00",
+        "is_active": true,
+        "last_synced_at": "2026-12-06T02:00:05+07:00"
+    }
+]

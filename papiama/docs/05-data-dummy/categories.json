@@ -1,0 +1,66 @@
+[
+    {
+        "id": 1,
+        "name": "Menu Baru",
+        "slug": "menu-baru",
+        "color": "#E4572E",
+        "keywords": [
+            "menubaru",
+            "menu baru",
+            "new"
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Promo & Diskon",
+        "slug": "promo-diskon",
+        "color": "#F3A712",
+        "keywords": [
+            "promo",
+            "diskon",
+            "hemat"
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Behind The Scene",
+        "slug": "behind-the-scene",
+        "color": "#29335C",
+        "keywords": [
+            "behindthescene",
+            "dapur",
+            "chef"
+        ]
+    },
+    {
+        "id": 4,
+        "name": "Resep & Tips",
+        "slug": "resep-tips",
+        "color": "#669BBC",
+        "keywords": [
+            "resep",
+            "tips"
+        ]
+    },
+    {
+        "id": 5,
+        "name": "Event",
+        "slug": "event",
+        "color": "#A8C686",
+        "keywords": [
+            "event",
+            "livemusic",
+            "lomba"
+        ]
+    },
+    {
+        "id": 6,
+        "name": "Testimoni",
+        "slug": "testimoni",
+        "color": "#8E6C88",
+        "keywords": [
+            "testimoni",
+            "review"
+        ]
+    }
+]

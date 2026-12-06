@@ -1,0 +1,22 @@
+[
+    {
+        "id": 1,
+        "instagram_account_id": 1,
+        "status": "gagal",
+        "posts_synced": 0,
+        "metrics_synced": 0,
+        "message": "Rate limit (kode 4), dicoba ulang otomatis",
+        "started_at": "2026-12-05T02:00:00+07:00",
+        "finished_at": "2026-12-05T02:00:02+07:00"
+    },
+    {
+        "id": 2,
+        "instagram_account_id": 1,
+        "status": "berhasil",
+        "posts_synced": 46,
+        "metrics_synced": 2160,
+        "message": null,
+        "started_at": "2026-12-06T02:00:00+07:00",
+        "finished_at": "2026-12-06T02:00:05+07:00"
+    }
+]

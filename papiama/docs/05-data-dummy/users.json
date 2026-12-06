@@ -1,0 +1,14 @@
+[
+    {
+        "id": 1,
+        "name": "Admin Papiama",
+        "email": "admin@papiama.test",
+        "role": "admin"
+    },
+    {
+        "id": 2,
+        "name": "Tim Marketing",
+        "email": "marketing@papiama.test",
+        "role": "analis"
+    }
+]

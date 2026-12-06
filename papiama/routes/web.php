@@ -1,0 +1,51 @@
+<?php
+
+use App\Livewire\Accounts\Index as AccountsIndex;
+use App\Livewire\Accounts\Logs as AccountsLogs;
+use App\Livewire\Analysis;
+use App\Livewire\Auth\Login;
+use App\Livewire\Categories\Index as CategoriesIndex;
+use App\Livewire\Dashboard;
+use App\Livewire\Posts\Index as PostsIndex;
+use App\Livewire\Posts\Show as PostsShow;
+use App\Livewire\Recommendations;
+use App\Livewire\Users\Index as UsersIndex;
+use App\Services\DummyAnalyticsService;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => redirect()->route('dashboard'));
+
+Route::get('/login', Login::class)->name('login');
+
+Route::post('/logout', function () {
+    session()->forget('papiama_user');
+
+    return redirect()->route('login');
+})->name('logout');
+
+Route::post('/demo/switch-role', function (DummyAnalyticsService $service) {
+    $currentRole = session('papiama_user.role', 'admin');
+    $targetRole = $currentRole === 'admin' ? 'analis' : 'admin';
+    $user = $service->getUsers()->firstWhere('role', $targetRole);
+
+    if ($user) {
+        session(['papiama_user' => $user]);
+    }
+
+    return redirect()->route('dashboard');
+})->middleware('demo.auth')->name('demo.switch-role');
+
+Route::middleware('demo.auth')->group(function () {
+    Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/postingan', PostsIndex::class)->name('posts.index');
+    Route::get('/postingan/{id}', PostsShow::class)->whereNumber('id')->name('posts.show');
+    Route::get('/analisis', Analysis::class)->name('analysis');
+    Route::get('/rekomendasi', Recommendations::class)->name('recommendations');
+
+    Route::middleware('demo.admin')->group(function () {
+        Route::get('/akun', AccountsIndex::class)->name('accounts.index');
+        Route::get('/akun/log', AccountsLogs::class)->name('accounts.logs');
+        Route::get('/kategori', CategoriesIndex::class)->name('categories.index');
+        Route::get('/pengguna', UsersIndex::class)->name('users.index');
+    });
+});

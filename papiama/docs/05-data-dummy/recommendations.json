@@ -1,0 +1,76 @@
+[
+    {
+        "id": 1,
+        "instagram_account_id": 1,
+        "category_id": 1,
+        "format": "reels",
+        "title": "Reels menu baru bertema pedas",
+        "reason": "Reels mendapat views jauh di atas foto & carousel; Menu Baru termasuk 2 kategori teratas; #pedas dan #viral menaikkan views; Minggu 18.00–21.00 slot dengan rata-rata views tertinggi.",
+        "score": 88.5,
+        "suggested_day": 7,
+        "suggested_hour": 18,
+        "status": "baru",
+        "hashtag_ids": [
+            9,
+            10,
+            18
+        ],
+        "reviewed_by": null,
+        "period_start": "2026-09-07",
+        "period_end": "2026-12-05",
+        "post_ids": [
+            4,
+            22,
+            16
+        ]
+    },
+    {
+        "id": 2,
+        "instagram_account_id": 1,
+        "category_id": 2,
+        "format": "reels",
+        "title": "Reels promo paket keluarga akhir pekan",
+        "reason": "Promo & Diskon termasuk 2 kategori teratas dan paling banyak dibagikan (share rate tinggi); #diskon efektif; Jumat 18.00 menjelang akhir pekan.",
+        "score": 83.1,
+        "suggested_day": 5,
+        "suggested_hour": 18,
+        "status": "baru",
+        "hashtag_ids": [
+            5,
+            13,
+            12
+        ],
+        "reviewed_by": null,
+        "period_start": "2026-09-07",
+        "period_end": "2026-12-05",
+        "post_ids": [
+            27,
+            26,
+            19
+        ]
+    },
+    {
+        "id": 3,
+        "instagram_account_id": 1,
+        "category_id": 4,
+        "format": "carousel",
+        "title": "Carousel resep seafood langkah demi langkah",
+        "reason": "Peluang: Resep & Tips jarang diposting tapi save rate tertinggi; carousel memiliki engagement rate tertinggi; #seafood di atas rata-rata.",
+        "score": 74.6,
+        "suggested_day": 7,
+        "suggested_hour": 12,
+        "status": "diterima",
+        "hashtag_ids": [
+            19,
+            24
+        ],
+        "reviewed_by": 2,
+        "period_start": "2026-09-07",
+        "period_end": "2026-12-05",
+        "post_ids": [
+            13,
+            10,
+            39
+        ]
+    }
+]
