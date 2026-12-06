@@ -49,6 +49,10 @@
             "Composer\\Config::disableProcessTimeout",
             "php -d error_reporting='E_ALL & ~E_DEPRECATED' -S 127.0.0.1:8080 -t /opt/homebrew/share/phpmyadmin"
         ],
+        "tunnel": [
+            "Composer\\Config::disableProcessTimeout",
+            "cloudflared tunnel --url http://127.0.0.1:8000"
+        ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
