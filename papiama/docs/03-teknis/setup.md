@@ -26,18 +26,18 @@ php artisan migrate:fresh --seed
 > 6 kategori, 28 hashtag, 3 rekomendasi, 2 log sinkronisasi, dan 2 akun demo) akan otomatis terisi ke MySQL
 > melalui `Database\Seeders\DummyDataSeeder`.
 
-### 4. Jalankan Aplikasi, phpMyAdmin & Cloudflare Tunnel
+### 4. Jalankan Semua Sekaligus (1 Perintah)
+Dari root repository (`web papiama/`):
 ```bash
-# Terminal 1 — Aplikasi Laravel (pastikan aset sudah dibuild: npm run build)
-php artisan serve --host=127.0.0.1 --port=8000
-
-# Terminal 2 — phpMyAdmin (lokal saja di http://127.0.0.1:8080)
-composer run phpmyadmin
-
-# Terminal 3 — Cloudflare Quick Tunnel (URL HTTPS publik untuk port 8000)
-composer run tunnel
-# atau langsung: cloudflared tunnel --url http://127.0.0.1:8000
+./start.sh
 ```
+Atau dari folder `papiama/`:
+```bash
+composer run start
+```
+Script ini otomatis menyalakan **MySQL**, memastikan migrasi & data dummy terisi, build aset Vite, menyalakan **Laravel** (`127.0.0.1:8000`), **phpMyAdmin** (`127.0.0.1:8080`), dan **Cloudflare Tunnel** sekaligus menampilkan link HTTPS publiknya. Tekan `Ctrl+C` untuk menghentikan semuanya.
+
+*(Opsional jika ingin menjalankan terpisah: `php artisan serve --host=127.0.0.1 --port=8000`, `composer run phpmyadmin`, `composer run tunnel`.)*
 
 - Login phpMyAdmin: server `127.0.0.1`, username `root`, password kosong.
 - Login aplikasi demo:
@@ -66,7 +66,7 @@ Root repository sudah dilengkapi:
 5. Railway otomatis build `Dockerfile`, menjalankan migrasi + seeder data dummy pada boot pertama, dan aplikasi langsung online 24/7.
 
 ### Opsi 2: Render (Blueprint `render.yaml`)
-1. Buat database MySQL eksternal (mis. Aiven Free MySQL / TiDB Cloud / Railway MySQL).
+1. Buat database MySQL eksternal (mis. TiDB Cloud Serverless / Railway MySQL).
 2. Di [render.com](https://render.com) → **New** → **Blueprint** → pilih repo `skripsi` (`render.yaml` otomatis terdeteksi).
 3. Isi Environment Variables yang diminta: `APP_KEY`, `APP_URL`, dan `DB_URL` (`mysql://user:pass@host:port/dbname`).
 

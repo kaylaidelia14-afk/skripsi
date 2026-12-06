@@ -53,6 +53,10 @@
             "Composer\\Config::disableProcessTimeout",
             "cloudflared tunnel --url http://127.0.0.1:8000"
         ],
+        "start": [
+            "Composer\\Config::disableProcessTimeout",
+            "../start.sh"
+        ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
