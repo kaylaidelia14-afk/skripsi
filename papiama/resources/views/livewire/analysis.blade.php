@@ -139,7 +139,7 @@
                         </span>
                     </p>
                     <p class="text-xs text-stone-600 mt-0.5">
-                        Rata-rata {{ Fmt::compactNumber($leader['avg_views']) }} views dalam 7 hari pertama per postingan, ER {{ Fmt::percent($leader['avg_er']) }} (rata-rata umum: {{ Fmt::compactNumber($overallAvg) }} views; {{ $groupData['post_count'] }} postingan dianalisis).
+                        Rata-rata {{ Fmt::compactNumber($leader['avg_views']) }} views dalam 7 hari pertama per postingan, ERR {{ Fmt::percent($leader['avg_err']) }} (rata-rata umum: {{ Fmt::compactNumber($overallAvg) }} views; {{ $groupData['post_count'] }} postingan dianalisis).
                     </p>
                 </div>
                 <span class="text-xs text-stone-500 shrink-0">
@@ -202,7 +202,7 @@
                             <th class="py-3 px-4 text-right">Postingan</th>
                             <th class="py-3 px-4 text-right">Total Views</th>
                             <th class="py-3 px-4 text-right">Rata-rata Views 7 Hari</th>
-                            <th class="py-3 px-4 text-right">ER</th>
+                            <th class="py-3 px-4 text-right" title="ERR (Engagement Rate by Reach)">ERR</th>
                             <th class="py-3 px-4 text-right">Save Rate</th>
                             <th class="py-3 px-4 text-right">Share Rate</th>
                             <th class="py-3 px-5 text-right">Indeks Performa</th>
@@ -227,7 +227,7 @@
                                 <td class="py-3.5 px-4 text-right text-stone-700 tabular-nums">{{ $row['count'] }}</td>
                                 <td class="py-3.5 px-4 text-right text-stone-700 tabular-nums">{{ Fmt::compactNumber($row['total_views']) }}</td>
                                 <td class="py-3.5 px-4 text-right font-semibold text-stone-900 tabular-nums">{{ Fmt::compactNumber($row['avg_views']) }}</td>
-                                <td class="py-3.5 px-4 text-right text-stone-700 tabular-nums">{{ Fmt::percent($row['avg_er']) }}</td>
+                                <td class="py-3.5 px-4 text-right text-stone-700 tabular-nums">{{ Fmt::percent($row['avg_err']) }}</td>
                                 <td class="py-3.5 px-4 text-right text-stone-700 tabular-nums">{{ Fmt::percent($row['save_rate'], 2) }}</td>
                                 <td class="py-3.5 px-4 text-right text-stone-700 tabular-nums">{{ Fmt::percent($row['share_rate'], 2) }}</td>
                                 <td class="py-3.5 px-5 text-right">

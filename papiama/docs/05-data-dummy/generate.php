@@ -158,7 +158,8 @@ foreach ($order as $n => $i) {
         'hashtag_ids' => array_map($hashtagId, $allTags),
         'views' => $cum['views'],
         'reach' => $cum['reach'],
-        'engagement_rate' => $cum['reach'] ? round($interTotal / $cum['reach'] * 100, 2) : 0,
+        // Kolom DB engagement_rate menyimpan nilai ERR = ((likes + comments + shares + saves) / reach) * 100
+        'engagement_rate' => $cum['reach'] > 0 ? round($interTotal / $cum['reach'] * 100, 2) : 0.0,
     ];
 }
 
@@ -190,7 +191,7 @@ $recommendations = [
      'reason' => 'Promo & Diskon termasuk 2 kategori teratas dan paling banyak dibagikan (share rate tinggi); #diskon efektif; Jumat 18.00 menjelang akhir pekan.',
      'score' => 83.1, 'suggested_day' => 5, 'suggested_hour' => 18, 'status' => 'baru', 'hashtag_ids' => $hid(['promo', 'diskon', 'keluarga'])],
     ['id' => 3, 'instagram_account_id' => 1, 'category_id' => 4, 'format' => 'carousel', 'title' => 'Carousel resep seafood langkah demi langkah',
-     'reason' => 'Peluang: Resep & Tips jarang diposting tapi save rate tertinggi; carousel memiliki engagement rate tertinggi; #seafood di atas rata-rata.',
+     'reason' => 'Peluang: Resep & Tips jarang diposting tapi save rate tertinggi; carousel memiliki ERR (Engagement Rate by Reach) tertinggi; #seafood di atas rata-rata.',
      'score' => 74.6, 'suggested_day' => 7, 'suggested_hour' => 12, 'status' => 'diterima', 'hashtag_ids' => $hid(['resep', 'seafood'])],
 ];
 foreach ($recommendations as &$r) {
@@ -227,7 +228,7 @@ $group = function (string $label, callable $key) use ($posts) {
     echo "\n$label\n";
     uasort($g, fn ($a, $b) => array_sum(array_column($b, 'views')) / count($b) <=> array_sum(array_column($a, 'views')) / count($a));
     foreach ($g as $k => $ps) {
-        printf("  %-18s n=%2d rata2 views=%6d  ER=%.2f%%\n", $k, count($ps),
+        printf("  %-18s n=%2d rata2 views=%6d  ERR=%.2f%%\n", $k, count($ps),
             array_sum(array_column($ps, 'views')) / count($ps), array_sum(array_column($ps, 'engagement_rate')) / count($ps));
     }
 };

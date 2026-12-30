@@ -87,7 +87,8 @@ class Index extends Component
         }
 
         $sortField = match ($this->sortBy) {
-            'posted_at', 'views', 'reach', 'er', 'saves' => $this->sortBy,
+            'posted_at', 'views', 'reach', 'err', 'saves' => $this->sortBy,
+            'er' => 'err',
             default => 'score',
         };
 

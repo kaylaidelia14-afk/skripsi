@@ -122,7 +122,7 @@
                                 <div class="min-w-0">
                                     <p class="text-xs font-semibold text-stone-900 truncate">{{ $ref['title'] }}</p>
                                     <p class="text-[11px] text-stone-500 tabular-nums">
-                                        {{ $ref['format_label'] }} · {{ Fmt::compactNumber($ref['views']) }} views · ER {{ Fmt::percent($ref['er']) }}
+                                        {{ $ref['format_label'] }} · {{ Fmt::compactNumber($ref['views']) }} views · <span title="ERR (Engagement Rate by Reach)">ERR {{ Fmt::percent($ref['err']) }}</span>
                                     </p>
                                 </div>
                             </a>

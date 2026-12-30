@@ -475,6 +475,7 @@ class DummyAnalyticsService
                 'hashtag_ids' => $hashtagIds,
                 'views' => (int) $postModel->views,
                 'reach' => (int) $postModel->reach,
+                // Kolom DB posts.engagement_rate dipertahankan agar tidak mengubah skema; nilainya menyimpan ERR.
                 'engagement_rate' => (float) $postModel->engagement_rate,
             ];
 
@@ -498,7 +499,7 @@ class DummyAnalyticsService
                 'shares' => $last['shares'] ?? 0,
                 'saves' => $last['saves'] ?? 0,
                 'interactions' => $interactions($last),
-                'er' => $reach > 0 ? round($interactions($last) / $reach * 100, 2) : 0.0,
+                'err' => $this->calculateErr($interactions($last), $reach, 2),
                 'save_rate' => $reach > 0 ? round(($last['saves'] ?? 0) / $reach * 100, 2) : 0.0,
                 'share_rate' => $reach > 0 ? round(($last['shares'] ?? 0) / $reach * 100, 2) : 0.0,
                 'views_7d' => $day7['views'] ?? 0,
@@ -510,14 +511,14 @@ class DummyAnalyticsService
                 'period_views' => (int) $period->sum('d_views'),
                 'period_reach' => $periodReach,
                 'period_interactions' => $periodInteractions,
-                'period_er' => $periodReach > 0 ? round($periodInteractions / $periodReach * 100, 2) : 0.0,
+                'period_err' => $this->calculateErr($periodInteractions, $periodReach, 2),
             ]);
         });
 
-        // Skor popularitas: 35% views 7 hari + 30% ER + 15% reach 7 hari + 20% (save+share rate)
+        // Skor popularitas: 35% views 7 hari + 30% ERR + 15% reach 7 hari + 20% (save+share rate)
         $range = fn (string $key) => [$items->min($key) ?? 0, $items->max($key) ?? 0];
         [$minV, $maxV] = $range('views_7d');
-        [$minE, $maxE] = $range('er');
+        [$minE, $maxE] = $range('err');
         [$minR, $maxR] = $range('reach_7d');
         $ssRates = $items->map(fn ($p) => $p['save_rate'] + $p['share_rate']);
         [$minS, $maxS] = [$ssRates->min() ?? 0, $ssRates->max() ?? 0];
@@ -525,7 +526,7 @@ class DummyAnalyticsService
         return $items->map(function (array $p) use ($minV, $maxV, $minE, $maxE, $minR, $maxR, $minS, $maxS) {
             $p['score'] = round(100 * (
                 0.35 * $this->minMax($p['views_7d'], $minV, $maxV)
-                + 0.30 * $this->minMax($p['er'], $minE, $maxE)
+                + 0.30 * $this->minMax($p['err'], $minE, $maxE)
                 + 0.15 * $this->minMax($p['reach_7d'], $minR, $maxR)
                 + 0.20 * $this->minMax($p['save_rate'] + $p['share_rate'], $minS, $maxS)
             ), 1);
@@ -569,14 +570,14 @@ class DummyAnalyticsService
         $pct = fn (float $a, float $b) => $b > 0 ? round(($a - $b) / $b * 100, 1) : 0.0;
 
         $daily = $this->getDailyPostMetrics();
-        $er = function (Collection $rows) {
+        $err = function (Collection $rows) {
             $reach = $rows->sum('d_reach');
             $int = $rows->sum(fn ($m) => $m['d_likes'] + $m['d_comments'] + $m['d_shares'] + $m['d_saves']);
 
-            return $reach > 0 ? round($int / $reach * 100, 1) : 0.0;
+            return $this->calculateErr($int, $reach, 1);
         };
-        $curEr = $er($daily->filter($inRange($cur)));
-        $prevEr = $er($daily->filter($inRange($prev)));
+        $curErr = $err($daily->filter($inRange($cur)));
+        $prevErr = $err($daily->filter($inRange($prev)));
 
         $posts = Post::query()->get(['posted_at']);
         $postsIn = fn (array $range) => $posts->filter(function (Post $p) use ($range) {
@@ -595,8 +596,9 @@ class DummyAnalyticsService
             'views_delta_pct' => $pct($accCur->sum('views'), $accPrev->sum('views')),
             'reach' => (int) $accCur->sum('reach'),
             'reach_delta_pct' => $pct($accCur->sum('reach'), $accPrev->sum('reach')),
-            'engagement_rate' => $curEr,
-            'er_delta' => round($curEr - $prevEr, 1),
+            'err' => $curErr,
+            'engagement_rate' => $curErr, // Alias lama — nilainya adalah ERR (Engagement Rate by Reach)
+            'err_delta' => round($curErr - $prevErr, 1),
             'followers' => $followersEnd,
             'followers_delta' => $followersEnd - $followersStart,
             'posts_count' => $postsIn($cur),
@@ -752,6 +754,16 @@ class DummyAnalyticsService
     // Helper
     // ------------------------------------------------------------------
 
+    /**
+     * Hitung ERR (Engagement Rate by Reach):
+     * ERR = ((likes + comments + shares + saves) / reach) * 100
+     * Aman dari division by zero: mengembalikan 0.0 jika reach <= 0.
+     */
+    public function calculateErr(int|float $interactions, int|float $reach, int $precision = 2): float
+    {
+        return $reach > 0 ? round(($interactions / $reach) * 100, $precision) : 0.0;
+    }
+
     private function shareRow(int|string|null $id, string $name, string $color, Collection $posts, float $total): array
     {
         $views = (int) $posts->sum('period_views');
@@ -764,7 +776,7 @@ class DummyAnalyticsService
             'count' => $posts->count(),
             'views' => $views,
             'share_pct' => round($views / $total * 100, 1),
-            'er' => $reach > 0 ? round($posts->sum('period_interactions') / $reach * 100, 2) : 0.0,
+            'err' => $this->calculateErr($posts->sum('period_interactions'), $reach, 2),
         ];
     }
 
@@ -780,7 +792,7 @@ class DummyAnalyticsService
             'count' => $count,
             'total_views' => (int) $group->sum('views'),
             'avg_views' => $avgViews,
-            'avg_er' => $reach > 0 ? round($group->sum('interactions') / $reach * 100, 2) : 0.0,
+            'avg_err' => $this->calculateErr($group->sum('interactions'), $reach, 2),
             'save_rate' => $reach > 0 ? round($group->sum('saves') / $reach * 100, 2) : 0.0,
             'share_rate' => $reach > 0 ? round($group->sum('shares') / $reach * 100, 2) : 0.0,
             'performance_index' => $count > 0 ? round($avgViews / $overallAvg, 2) : 0.0,

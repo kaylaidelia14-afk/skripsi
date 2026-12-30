@@ -64,6 +64,7 @@ class GeminiAnalysisService
                         'parts' => [[
                             'text' => 'Kamu adalah analis media sosial senior untuk restoran Indonesia bernama Papiama (@papiama). '
                                 .'Analisis HANYA berdasarkan angka data yang diberikan, gunakan bahasa Indonesia yang ringkas, jelas, dan langsung bisa dieksekusi tim marketing. '
+                                .'Selalu gunakan istilah ERR (Engagement Rate by Reach) — bukan ER atau Engagement Rate — ketika menyebut rasio interaksi terhadap reach. '
                                 .'Jangan mengarang angka di luar data.',
                         ]],
                     ],
@@ -176,7 +177,7 @@ class GeminiAnalysisService
                 'jumlah_post' => $r['count'],
                 'total_views' => $r['total_views'],
                 'rata_views_7hari' => $r['avg_views'],
-                'er_persen' => $r['avg_er'],
+                'err_persen' => $r['avg_err'],
                 'save_rate_persen' => $r['save_rate'],
                 'share_rate_persen' => $r['share_rate'],
                 'indeks_performa' => $r['performance_index'],
@@ -194,6 +195,7 @@ class GeminiAnalysisService
 
         return <<<PROMPT
 Analisis performa Instagram akun restoran @papiama untuk periode {$period} hari terakhir pada dimensi "{$tab}".
+Catatan metrik: "err_persen" adalah ERR (Engagement Rate by Reach) dengan rumus ((likes + comments + shares + saves) / reach) × 100%. Gunakan istilah "ERR (Engagement Rate by Reach)" atau "ERR" secara konsisten pada output analisis.
 
 Data aktual (JSON):
 {$json}

@@ -13,7 +13,7 @@
         ['Skor Popularitas', Fmt::decimal($post['score'], 1), 'text-brand-600'],
         ['Views', Fmt::number($post['views']), ''],
         ['Reach', Fmt::number($post['reach']), ''],
-        ['Engagement Rate', Fmt::percent($post['er'], 2), ''],
+        ['ERR', Fmt::percent($post['err'], 2), '', 'ERR (Engagement Rate by Reach) — (likes + comments + shares + saves) ÷ reach × 100%'],
         ['Likes', Fmt::number($post['likes']), ''],
         ['Komentar', Fmt::number($post['comments']), ''],
         ['Dibagikan', Fmt::number($post['shares']), ''],
@@ -88,8 +88,9 @@
 
     <!-- Stats -->
     <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        @foreach($stats as [$label, $value, $class])
-            <div class="bg-white rounded-2xl border border-stone-border p-4">
+        @foreach($stats as $stat)
+            @php [$label, $value, $class] = $stat; $tooltip = $stat[3] ?? null; @endphp
+            <div class="bg-white rounded-2xl border border-stone-border p-4" @if($tooltip) title="{{ $tooltip }}" @endif>
                 <p class="text-[11px] font-semibold text-stone-500">{{ $label }}</p>
                 <p class="text-lg font-bold mt-1 tabular-nums {{ $class ?: 'text-stone-900' }}">{{ $value }}</p>
             </div>

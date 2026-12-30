@@ -127,6 +127,7 @@ class DummyDataSeeder extends Seeder
                         'category_locked' => (bool) ($p['category_locked'] ?? false),
                         'views' => $p['views'],
                         'reach' => $p['reach'],
+                        // Kolom posts.engagement_rate dipertahankan; nilainya menyimpan hasil perhitungan ERR.
                         'engagement_rate' => $p['engagement_rate'],
                     ]
                 );

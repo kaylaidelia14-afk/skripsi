@@ -5,7 +5,7 @@
         'score' => 'Skor popularitas',
         'views' => 'Views',
         'reach' => 'Reach',
-        'er' => 'Engagement rate',
+        'err' => 'ERR (Engagement Rate by Reach)',
         'saves' => 'Disimpan (saves)',
         'posted_at' => 'Tanggal posting',
     ];
@@ -121,7 +121,7 @@
                         <p class="text-[11px] text-stone-400 mt-0.5 truncate">{{ $post['category']['name'] ?? 'Belum dikategorikan' }} · {{ Fmt::dateShort($post['posted_at']) }}</p>
                         <div class="flex items-center justify-between mt-2 text-[11px] tabular-nums">
                             <span class="text-stone-500"><strong class="text-stone-900">{{ Fmt::compactNumber($post['views']) }}</strong> views</span>
-                            <span class="text-stone-500">ER <strong class="text-stone-900">{{ Fmt::percent($post['er']) }}</strong></span>
+                            <span class="text-stone-500" title="ERR (Engagement Rate by Reach)">ERR <strong class="text-stone-900">{{ Fmt::percent($post['err']) }}</strong></span>
                         </div>
                     </div>
                 </a>
@@ -145,8 +145,8 @@
                             <th class="py-3 px-4">Postingan</th>
                             <th class="py-3 px-3">Format</th>
                             <th class="py-3 px-3">Kategori</th>
-                            @foreach(['posted_at' => 'Tanggal', 'views' => 'Views', 'reach' => 'Reach', 'er' => 'ER', 'saves' => 'Saves', 'score' => 'Skor'] as $col => $label)
-                                <th class="py-3 px-3 {{ $col === 'posted_at' ? '' : 'text-right' }}">
+                            @foreach(['posted_at' => 'Tanggal', 'views' => 'Views', 'reach' => 'Reach', 'err' => 'ERR', 'saves' => 'Saves', 'score' => 'Skor'] as $col => $label)
+                                <th class="py-3 px-3 {{ $col === 'posted_at' ? '' : 'text-right' }}" @if($col === 'err') title="ERR (Engagement Rate by Reach)" @endif>
                                     <button type="button" wire:click="sort('{{ $col }}')" class="inline-flex items-center gap-1 hover:text-stone-900 cursor-pointer">
                                         {{ $label }}
                                         @if($sortBy === $col) <span>{{ $sortDir === 'desc' ? '↓' : '↑' }}</span> @endif
@@ -185,7 +185,7 @@
                                 <td class="py-3 px-3 whitespace-nowrap text-xs text-stone-500 tabular-nums">{{ Fmt::dateShort($post['posted_at']) }}</td>
                                 <td class="py-3 px-3 text-right text-xs font-semibold text-stone-900 tabular-nums">{{ Fmt::compactNumber($post['views']) }}</td>
                                 <td class="py-3 px-3 text-right text-xs text-stone-700 tabular-nums">{{ Fmt::compactNumber($post['reach']) }}</td>
-                                <td class="py-3 px-3 text-right text-xs text-stone-700 tabular-nums">{{ Fmt::percent($post['er']) }}</td>
+                                <td class="py-3 px-3 text-right text-xs text-stone-700 tabular-nums">{{ Fmt::percent($post['err']) }}</td>
                                 <td class="py-3 px-3 text-right text-xs text-stone-700 tabular-nums">{{ Fmt::compactNumber($post['saves']) }}</td>
                                 <td class="py-3 px-3 text-right">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold tabular-nums {{ $post['score'] >= 70 ? 'bg-brand-50 text-brand-700' : ($post['score'] >= 45 ? 'bg-amber-50 text-amber-700' : 'bg-stone-100 text-stone-600') }}">

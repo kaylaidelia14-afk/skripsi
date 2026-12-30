@@ -25,6 +25,8 @@ class Post extends Model
         'category_locked',
         'views',
         'reach',
+        // Kolom DB posts.engagement_rate dipertahankan untuk kompatibilitas skema;
+        // nilainya menyimpan ERR (Engagement Rate by Reach) = ((likes + comments + shares + saves) / reach) * 100.
         'engagement_rate',
     ];
 

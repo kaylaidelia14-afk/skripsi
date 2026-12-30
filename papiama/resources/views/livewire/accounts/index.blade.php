@@ -179,7 +179,7 @@
                                 <th class="py-2.5 px-3 text-right">Komen</th>
                                 <th class="py-2.5 px-3 text-right">Share</th>
                                 <th class="py-2.5 px-3 text-right">Save</th>
-                                <th class="py-2.5 px-3 text-right">ER</th>
+                                <th class="py-2.5 px-3 text-right" title="ERR (Engagement Rate by Reach)">ERR</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-stone-100">
@@ -194,7 +194,7 @@
                                     <td class="py-2 px-3 text-right tabular-nums text-stone-700">{{ Fmt::number($row['comments']) }}</td>
                                     <td class="py-2 px-3 text-right tabular-nums text-stone-700">{{ Fmt::number($row['shares']) }}</td>
                                     <td class="py-2 px-3 text-right tabular-nums text-stone-700">{{ Fmt::number($row['saves']) }}</td>
-                                    <td class="py-2 px-3 text-right tabular-nums text-stone-700">{{ Fmt::percent($row['er']) }}</td>
+                                    <td class="py-2 px-3 text-right tabular-nums text-stone-700">{{ Fmt::percent($row['err']) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

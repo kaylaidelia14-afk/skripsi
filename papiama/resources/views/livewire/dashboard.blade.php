@@ -20,7 +20,7 @@
     $kpis = [
         ['label' => 'Views', 'value' => Fmt::compactNumber($summary['views']), 'delta' => $summary['views_delta_pct'], 'deltaText' => Fmt::percent(abs($summary['views_delta_pct'])), 'note' => 'vs '.$period.' hari sebelumnya', 'icon' => 'bg-brand-50 text-brand-600'],
         ['label' => 'Reach', 'value' => Fmt::compactNumber($summary['reach']), 'delta' => $summary['reach_delta_pct'], 'deltaText' => Fmt::percent(abs($summary['reach_delta_pct'])), 'note' => 'akun unik yang melihat', 'icon' => 'bg-sky-50 text-sky-700'],
-        ['label' => 'Engagement Rate', 'value' => Fmt::percent($summary['engagement_rate']), 'delta' => $summary['er_delta'], 'deltaText' => Fmt::decimal(abs($summary['er_delta']), 1).'%', 'note' => 'interaksi ÷ reach', 'icon' => 'bg-amber-50 text-amber-600'],
+        ['label' => 'ERR', 'title' => 'ERR (Engagement Rate by Reach)', 'value' => Fmt::percent($summary['err']), 'delta' => $summary['err_delta'], 'deltaText' => Fmt::decimal(abs($summary['err_delta']), 1).'%', 'note' => 'Engagement Rate by Reach (interaksi ÷ reach)', 'icon' => 'bg-amber-50 text-amber-600'],
         ['label' => 'Followers', 'value' => Fmt::number($summary['followers']), 'delta' => $summary['followers_delta'], 'deltaText' => ($summary['followers_delta'] >= 0 ? '+' : '−').Fmt::number(abs($summary['followers_delta'])), 'note' => 'pertumbuhan periode ini', 'icon' => 'bg-pink-50 text-pink-600'],
         ['label' => 'Postingan', 'value' => (string) $summary['posts_count'], 'delta' => $summary['posts_delta'], 'deltaText' => ($summary['posts_delta'] >= 0 ? '+' : '−').abs($summary['posts_delta']), 'note' => 'diposting dalam periode', 'icon' => 'bg-emerald-50 text-emerald-700'],
     ];
@@ -57,7 +57,7 @@
         @foreach($kpis as $kpi)
             <div class="bg-white rounded-2xl border border-stone-border p-5 shadow-2xs">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-stone-500">{{ $kpi['label'] }}</span>
+                    <span class="text-xs font-semibold text-stone-500" @if(! empty($kpi['title'])) title="{{ $kpi['title'] }}" @endif>{{ $kpi['label'] }}</span>
                     <span class="w-2.5 h-2.5 rounded-full {{ $kpi['icon'] }} ring-4 ring-current/10"></span>
                 </div>
                 <div class="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -170,7 +170,7 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-sm font-bold text-stone-900">Top 5 Postingan Terpopuler</h2>
-                    <p class="text-xs text-stone-500">Skor gabungan: views 7 hari pertama, engagement, reach, save &amp; share</p>
+                    <p class="text-xs text-stone-500">Skor gabungan: views 7 hari pertama, ERR, reach, save &amp; share</p>
                 </div>
                 <a href="{{ route('posts.index') }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Lihat semua →</a>
             </div>
@@ -183,7 +183,7 @@
                             <th class="py-2.5 px-3">Postingan</th>
                             <th class="py-2.5 px-3">Format</th>
                             <th class="py-2.5 px-3 text-right">Views</th>
-                            <th class="py-2.5 px-3 text-right">ER</th>
+                            <th class="py-2.5 px-3 text-right" title="ERR (Engagement Rate by Reach)">ERR</th>
                             <th class="py-2.5 pl-3 text-right">Skor</th>
                         </tr>
                     </thead>
@@ -204,7 +204,7 @@
                                     <x-format-badge :format="$item['format']" />
                                 </td>
                                 <td class="py-3 px-3 text-right text-xs font-semibold text-stone-900 tabular-nums">{{ Fmt::compactNumber($item['views']) }}</td>
-                                <td class="py-3 px-3 text-right text-xs text-stone-700 tabular-nums">{{ Fmt::percent($item['er']) }}</td>
+                                <td class="py-3 px-3 text-right text-xs text-stone-700 tabular-nums">{{ Fmt::percent($item['err']) }}</td>
                                 <td class="py-3 pl-3 text-right">
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 tabular-nums">{{ Fmt::decimal($item['score'], 0) }}</span>
                                 </td>
@@ -229,7 +229,7 @@
                                 <span class="font-semibold text-stone-800">{{ $fmt['name'] }} <span class="font-normal text-stone-400">· {{ $fmt['count'] }} post</span></span>
                                 <span class="text-stone-600 tabular-nums">
                                     <strong class="text-stone-900">{{ Fmt::compactNumber($fmt['views']) }}</strong>
-                                    <span class="text-[11px] text-stone-400 ml-1">ER {{ Fmt::percent($fmt['er']) }}</span>
+                                    <span class="text-[11px] text-stone-400 ml-1" title="ERR (Engagement Rate by Reach)">ERR {{ Fmt::percent($fmt['err']) }}</span>
                                 </span>
                             </div>
                             <div class="h-3 w-full rounded-full bg-stone-100 overflow-hidden">

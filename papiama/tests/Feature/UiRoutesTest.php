@@ -11,6 +11,8 @@ use App\Livewire\Posts\Index as PostsIndex;
 use App\Livewire\Posts\Show as PostsShow;
 use App\Livewire\Recommendations;
 use App\Livewire\Users\Index as UsersIndex;
+use App\Models\Post;
+use App\Models\PostMetric;
 use App\Services\DummyAnalyticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -50,12 +52,12 @@ class UiRoutesTest extends TestCase
     {
         $this->withSession(['papiama_user' => $this->analis]);
 
-        $this->get('/dashboard')->assertOk()->assertSee('Followers')->assertSee('@papiama')->assertSee('Views per Format');
-        $this->get('/postingan')->assertOk()->assertSee('Ayam Geprek Level 5');
-        $this->get('/postingan?view=table')->assertOk()->assertSee('Reach');
-        $this->get('/postingan/1')->assertOk()->assertSee('Skor Popularitas')->assertSee('Buka di Instagram');
-        $this->get('/analisis')->assertOk()->assertSee('Perbandingan Rata-rata Views');
-        $this->get('/rekomendasi')->assertOk()->assertSee('Reels menu baru bertema pedas');
+        $this->get('/dashboard')->assertOk()->assertSee('Followers')->assertSee('@papiama')->assertSee('Views per Format')->assertSee('ERR (Engagement Rate by Reach)');
+        $this->get('/postingan')->assertOk()->assertSee('Ayam Geprek Level 5')->assertSee('ERR');
+        $this->get('/postingan?view=table')->assertOk()->assertSee('Reach')->assertSee('ERR');
+        $this->get('/postingan/1')->assertOk()->assertSee('Skor Popularitas')->assertSee('Buka di Instagram')->assertSee('ERR (Engagement Rate by Reach)');
+        $this->get('/analisis')->assertOk()->assertSee('Perbandingan Rata-rata Views')->assertSee('ERR');
+        $this->get('/rekomendasi')->assertOk()->assertSee('Reels menu baru bertema pedas')->assertSee('ERR');
 
         foreach (['/akun', '/akun/log', '/kategori', '/pengguna'] as $url) {
             $this->get($url)->assertForbidden();
@@ -95,7 +97,8 @@ class UiRoutesTest extends TestCase
 
         Livewire::test(PostsIndex::class)
             ->set('search', 'Ayam Geprek')->assertSee('Ayam Geprek Level 5')
-            ->set('format', 'reels')->set('view', 'table')->assertOk();
+            ->set('format', 'reels')->set('view', 'table')
+            ->call('sort', 'err')->assertSet('sortBy', 'err')->assertOk();
 
         Livewire::test(AccountsIndex::class)
             ->call('testConnection', 1)->assertSee('berhasil')
@@ -164,7 +167,7 @@ class UiRoutesTest extends TestCase
                         'parts' => [[
                             'text' => json_encode([
                                 'ringkasan' => 'Reels unggul signifikan dalam 90 hari terakhir.',
-                                'temuan_utama' => ['Reels tertinggi', 'Carousel ER kuat', 'Foto terendah'],
+                                'temuan_utama' => ['Reels tertinggi', 'Carousel ERR kuat', 'Foto terendah'],
                                 'rekomendasi_aksi' => ['Perbanyak Reels', 'Optimalkan Carousel', 'Evaluasi Foto'],
                                 'peringatan' => null,
                             ]),
@@ -179,6 +182,14 @@ class UiRoutesTest extends TestCase
             ->assertSet('aiError', null)
             ->assertSee('Reels unggul signifikan dalam 90 hari terakhir.')
             ->assertSee('Perbanyak Reels');
+
+        Http::assertSent(function ($request) {
+            $body = json_encode($request->data());
+
+            return str_contains($request->url(), 'generativelanguage.googleapis.com')
+                && str_contains($body, 'ERR (Engagement Rate by Reach)')
+                && str_contains($body, 'err_persen');
+        });
     }
 
     public function test_instagram_graph_sync_works_with_real_token_format(): void
@@ -244,6 +255,7 @@ class UiRoutesTest extends TestCase
             'ig_media_id' => '18000099999999999',
             'format' => 'reels',
             'views' => 12500,
+            'engagement_rate' => 7.01,
         ]);
     }
 
@@ -284,5 +296,74 @@ class UiRoutesTest extends TestCase
             ->assertSee('rekomendasi instan');
 
         $this->assertGreaterThanOrEqual(2, \App\Models\Recommendation::count());
+        $this->assertTrue(
+            \App\Models\Recommendation::query()->pluck('reason')->contains(fn (string $r) => str_contains($r, 'ERR'))
+        );
+    }
+
+    public function test_err_calculation_is_consistent_and_safe_from_division_by_zero(): void
+    {
+        $service = app(DummyAnalyticsService::class);
+
+        // Rumus: ((likes + comments + shares + saves) / reach) * 100
+        $this->assertSame(12.5, $service->calculateErr(100 + 10 + 5 + 10, 1000, 2));
+        $this->assertSame(0.0, $service->calculateErr(50, 0, 2));
+        $this->assertSame(0.0, $service->calculateErr(50, -5, 2));
+
+        // Verifikasi konsistensi ERR di getEnrichedPosts, getPostDetail, getGroupAnalysis, getDashboardSummary
+        $enriched = $service->getEnrichedPosts();
+        $first = $enriched->first();
+        $expectedErr = $first['reach'] > 0
+            ? round(($first['likes'] + $first['comments'] + $first['shares'] + $first['saves']) / $first['reach'] * 100, 2)
+            : 0.0;
+        $this->assertSame($expectedErr, $first['err']);
+
+        $detail = $service->getPostDetail($first['id']);
+        $this->assertSame($expectedErr, $detail['post']['err']);
+
+        $groupRow = $service->getGroupAnalysis('format', 90)['rows']->first();
+        $this->assertArrayHasKey('avg_err', $groupRow);
+        $this->assertGreaterThan(0, $groupRow['avg_err']);
+
+        $summary = $service->getDashboardSummary(30);
+        $this->assertArrayHasKey('err', $summary);
+        $this->assertArrayHasKey('err_delta', $summary);
+        $this->assertSame($summary['err'], $summary['engagement_rate']);
+
+        // Pastikan postingan dengan reach = 0 aman dari division by zero
+        $zeroReachPost = Post::create([
+            'instagram_account_id' => 1,
+            'category_id' => 1,
+            'ig_media_id' => '99999999999999999',
+            'media_type' => 'IMAGE',
+            'media_product_type' => 'FEED',
+            'format' => 'foto',
+            'caption' => 'Uji reach nol #menubaru',
+            'caption_length' => 23,
+            'permalink' => 'https://www.instagram.com/p/ZERO/',
+            'thumbnail_url' => 'https://picsum.photos/seed/zero/400/400',
+            'posted_at' => '2026-12-05 12:00:00',
+            'category_locked' => false,
+            'views' => 0,
+            'reach' => 0,
+            'engagement_rate' => 0,
+        ]);
+
+        PostMetric::create([
+            'post_id' => $zeroReachPost->id,
+            'date' => '2026-12-05',
+            'views' => 0,
+            'reach' => 0,
+            'likes' => 5,
+            'comments' => 1,
+            'shares' => 0,
+            'saves' => 0,
+            'avg_watch_ms' => null,
+        ]);
+
+        $freshService = new DummyAnalyticsService;
+        $zeroEnriched = $freshService->getEnrichedPosts()->firstWhere('id', $zeroReachPost->id);
+        $this->assertSame(0.0, $zeroEnriched['err']);
+        $this->assertSame(0.0, $zeroEnriched['period_err']);
     }
 }

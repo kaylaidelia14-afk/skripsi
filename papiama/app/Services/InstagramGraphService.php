@@ -206,7 +206,7 @@ class InstagramGraphService
             $avgWatchMs = isset($insights['ig_reels_avg_watch_time']) ? (int) $insights['ig_reels_avg_watch_time'] : null;
 
             $interactions = $likes + $comments + $shares + $saves;
-            $er = $reach > 0 ? round(($interactions / $reach) * 100, 2) : 0.0;
+            $err = $analytics->calculateErr($interactions, $reach, 2);
 
             $existing = Post::query()->where('ig_media_id', $mediaId)->first();
             $categoryId = ($existing && $existing->category_locked)
@@ -228,7 +228,8 @@ class InstagramGraphService
                     'posted_at' => $postedAt,
                     'views' => $views,
                     'reach' => $reach,
-                    'engagement_rate' => $er,
+                    // Kolom DB posts.engagement_rate dipertahankan; nilainya menyimpan hasil perhitungan ERR.
+                    'engagement_rate' => $err,
                 ]
             );
 
@@ -261,7 +262,7 @@ class InstagramGraphService
                 'comments' => $comments,
                 'shares' => $shares,
                 'saves' => $saves,
-                'er' => $er,
+                'err' => $err,
             ];
         }
 

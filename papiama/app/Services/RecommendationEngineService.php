@@ -52,7 +52,7 @@ class RecommendationEngineService
         $periodEnd = $dates->max()->toDateString();
 
         $overallAvgViews = max(1, round($posts->avg('views')));
-        $overallAvgEr = round((float) $posts->avg('er'), 2);
+        $overallAvgErr = round((float) $posts->avg('err'), 2);
 
         // Slot waktu terbaik dari seluruh data yang ada
         $bestSlot = $this->findBestTimeSlot($posts);
@@ -63,7 +63,7 @@ class RecommendationEngineService
             ->where('status', 'baru')
             ->delete();
 
-        $candidates = $this->buildCandidates($posts, $overallAvgViews, $overallAvgEr, $bestSlot);
+        $candidates = $this->buildCandidates($posts, $overallAvgViews, $overallAvgErr, $bestSlot);
         $created = 0;
 
         foreach ($candidates as $cand) {
@@ -104,7 +104,7 @@ class RecommendationEngineService
     private function buildCandidates(
         Collection $posts,
         float $overallAvgViews,
-        float $overallAvgEr,
+        float $overallAvgErr,
         array $bestSlot,
     ): array {
         $candidates = [];
@@ -113,14 +113,14 @@ class RecommendationEngineService
         // 1. Rekomendasi Utama: Format & Slot Waktu Terkuat
         $byFormat = $posts->groupBy('format')->map(function (Collection $group, string $format) use ($overallAvgViews) {
             $avgViews = (float) $group->avg('views');
-            $avgEr = (float) $group->avg('er');
+            $avgErr = (float) $group->avg('err');
 
             return [
                 'format' => $format,
                 'label' => DummyAnalyticsService::FORMATS[$format]['label'] ?? ucfirst($format),
                 'count' => $group->count(),
                 'avg_views' => round($avgViews),
-                'avg_er' => round($avgEr, 2),
+                'avg_err' => round($avgErr, 2),
                 'index' => round($avgViews / max(1, $overallAvgViews), 2),
                 'posts' => $group,
             ];
@@ -139,9 +139,9 @@ class RecommendationEngineService
                 'title' => "Fokus {$topFormat['label']} di jam puncak {$slotText}",
                 'reason' => "Dari {$posts->count()} postingan yang ada, format {$topFormat['label']} ({$topFormat['count']} post) "
                     .'mencatat rata-rata '.Fmt::compactNumber($topFormat['avg_views']).' views '
-                    .'('.Fmt::decimal($topFormat['index']).'× rata-rata akun) dengan ER '.Fmt::percent($topFormat['avg_er']).'. '
+                    .'('.Fmt::decimal($topFormat['index']).'× rata-rata akun) dengan ERR '.Fmt::percent($topFormat['avg_err']).'. '
                     ."Slot waktu {$slotText} menghasilkan rata-rata ".Fmt::compactNumber($bestSlot['avg_views']).' views tertinggi.',
-                'score' => min(96.0, 72 + ($topFormat['index'] * 12) + min(10, $topFormat['avg_er'])),
+                'score' => min(96.0, 72 + ($topFormat['index'] * 12) + min(10, $topFormat['avg_err'])),
                 'suggested_day' => $bestSlot['day'],
                 'suggested_hour' => $bestSlot['hour'],
                 'reference_post_ids' => $topRefs->pluck('id')->all(),
@@ -149,7 +149,7 @@ class RecommendationEngineService
             ];
         }
 
-        // 2. Rekomendasi Kategori Terkuat (atau Konten Engagement Tertinggi bila banyak belum dikategorikan)
+        // 2. Rekomendasi Kategori Terkuat (atau Konten ERR Tertinggi bila banyak belum dikategorikan)
         $categorized = $posts->filter(fn (array $p) => ! empty($p['category_id']));
         if ($categorized->isNotEmpty()) {
             $topCatGroup = $categorized->groupBy('category_id')
@@ -158,7 +158,7 @@ class RecommendationEngineService
                     'name' => $categoriesById->get((int) $catId)?->name ?? 'Kategori',
                     'count' => $g->count(),
                     'avg_views' => round((float) $g->avg('views')),
-                    'avg_er' => round((float) $g->avg('er'), 2),
+                    'avg_err' => round((float) $g->avg('err'), 2),
                     'posts' => $g,
                 ])
                 ->sortByDesc('avg_views')
@@ -178,9 +178,9 @@ class RecommendationEngineService
                     'title' => "Angkat lagi tema {$topCatGroup['name']} dalam format {$catFormatLabel}",
                     'reason' => "Kategori {$topCatGroup['name']} ({$topCatGroup['count']} postingan) mencatat rata-rata "
                         .Fmt::compactNumber($topCatGroup['avg_views']).' views ('.Fmt::decimal($ratio).'× rata-rata akun) '
-                        .'dan ER '.Fmt::percent($topCatGroup['avg_er']).'. '
+                        .'dan ERR '.Fmt::percent($topCatGroup['avg_err']).'. '
                         .'Posting di '.Fmt::dayName($catSlot['day']).' pukul '.sprintf('%02d.00', $catSlot['hour']).' WIB untuk hasil optimal.',
-                    'score' => min(94.0, 68 + ($ratio * 13) + min(10, $topCatGroup['avg_er'])),
+                    'score' => min(94.0, 68 + ($ratio * 13) + min(10, $topCatGroup['avg_err'])),
                     'suggested_day' => $catSlot['day'],
                     'suggested_hour' => $catSlot['hour'],
                     'reference_post_ids' => $catRefs->pluck('id')->all(),
@@ -188,40 +188,40 @@ class RecommendationEngineService
                 ];
             }
         } else {
-            // Bila semua postingan belum dikategorikan, buat rekomendasi dari postingan ER / interaksi tertinggi
-            $highErPosts = $posts->sortByDesc(fn (array $p) => ($p['er'] * 100) + $p['interactions'])->take(3);
-            $bestPost = $highErPosts->first();
+            // Bila semua postingan belum dikategorikan, buat rekomendasi dari postingan ERR / interaksi tertinggi
+            $highErrPosts = $posts->sortByDesc(fn (array $p) => ($p['err'] * 100) + $p['interactions'])->take(3);
+            $bestPost = $highErrPosts->first();
             if ($bestPost) {
-                $erSlot = $this->findBestTimeSlot($highErPosts);
+                $errSlot = $this->findBestTimeSlot($highErrPosts);
                 $candidates[] = [
                     'category_id' => null,
                     'format' => $bestPost['format'],
                     'title' => 'Duplikasi gaya konten interaksi tertinggi: "'.mb_substr($bestPost['title'], 0, 55).'"',
-                    'reason' => 'Postingan dengan interaksi tertinggi meraih ER '.Fmt::percent($bestPost['er']).' '
-                        .'dan '.Fmt::number($bestPost['interactions']).' total interaksi (rata-rata ER akun: '.Fmt::percent($overallAvgEr).'). '
+                    'reason' => 'Postingan dengan interaksi tertinggi meraih ERR '.Fmt::percent($bestPost['err']).' '
+                        .'dan '.Fmt::number($bestPost['interactions']).' total interaksi (rata-rata ERR akun: '.Fmt::percent($overallAvgErr).'). '
                         .'Gunakan pola hook, durasi, dan gaya penyampaian serupa pada konten berikutnya.',
-                    'score' => min(91.0, 74 + min(15, $bestPost['er'])),
-                    'suggested_day' => $erSlot['day'],
-                    'suggested_hour' => $erSlot['hour'],
-                    'reference_post_ids' => $highErPosts->pluck('id')->all(),
-                    'hashtag_ids' => $this->topHashtagIds($highErPosts),
+                    'score' => min(91.0, 74 + min(15, $bestPost['err'])),
+                    'suggested_day' => $errSlot['day'],
+                    'suggested_hour' => $errSlot['hour'],
+                    'reference_post_ids' => $highErrPosts->pluck('id')->all(),
+                    'hashtag_ids' => $this->topHashtagIds($highErrPosts),
                 ];
             }
         }
 
-        // 3. Rekomendasi Peluang: Format alternatif ber-ER bagus atau eksperimen variasi format
+        // 3. Rekomendasi Peluang: Format alternatif ber-ERR bagus atau eksperimen variasi format
         $secondFormat = $byFormat->skip(1)->first();
         if ($secondFormat) {
-            $secRefs = $secondFormat['posts']->sortByDesc('er')->take(3);
+            $secRefs = $secondFormat['posts']->sortByDesc('err')->take(3);
             $secSlot = $this->findBestTimeSlot($secondFormat['posts']);
             $candidates[] = [
                 'category_id' => $secRefs->pluck('category_id')->filter()->mode()[0] ?? null,
                 'format' => $secondFormat['format'],
-                'title' => "Peluang variasi konten: maksimalkan {$secondFormat['label']} (ER ".Fmt::percent($secondFormat['avg_er']).')',
+                'title' => "Peluang variasi konten: maksimalkan {$secondFormat['label']} (ERR ".Fmt::percent($secondFormat['avg_err']).')',
                 'reason' => "Selain {$topFormat['label']}, format {$secondFormat['label']} ({$secondFormat['count']} post) "
-                    .'memiliki rata-rata '.Fmt::compactNumber($secondFormat['avg_views']).' views dengan ER '
-                    .Fmt::percent($secondFormat['avg_er']).'. Kombinasikan secara berkala agar audiens tidak jenuh.',
-                'score' => min(88.0, 65 + ($secondFormat['index'] * 10) + min(12, $secondFormat['avg_er'])),
+                    .'memiliki rata-rata '.Fmt::compactNumber($secondFormat['avg_views']).' views dengan ERR '
+                    .Fmt::percent($secondFormat['avg_err']).'. Kombinasikan secara berkala agar audiens tidak jenuh.',
+                'score' => min(88.0, 65 + ($secondFormat['index'] * 10) + min(12, $secondFormat['avg_err'])),
                 'suggested_day' => $secSlot['day'],
                 'suggested_hour' => $secSlot['hour'],
                 'reference_post_ids' => $secRefs->pluck('id')->all(),
@@ -286,13 +286,18 @@ class RecommendationEngineService
         ];
     }
 
-    /** @return list<int> */
+    /**
+     * Pilih hingga 3 hashtag terbaik berdasarkan gabungan performa views dan ERR.
+     *
+     * @return list<int>
+     */
     private function topHashtagIds(Collection $posts): array
     {
         $scores = [];
         foreach ($posts as $p) {
+            $errWeight = 1 + (((float) ($p['err'] ?? 0)) / 10);
             foreach ($p['hashtag_ids'] ?? [] as $hid) {
-                $scores[$hid] = ($scores[$hid] ?? 0) + max(1, (int) $p['views']);
+                $scores[$hid] = ($scores[$hid] ?? 0) + (max(1, (int) $p['views']) * $errWeight);
             }
         }
 
